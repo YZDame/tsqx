@@ -1,8 +1,12 @@
+import io
+import os
 import re
 import sys
 from io import TextIOWrapper
 from pathlib import Path
 from typing import Any, Generator, TextIO, TypedDict
+
+from tsqx.themes import VALID_THEMES, automatic_theme, discover_project_theme
 
 
 def generate_points(kind: str, n: int) -> list[str]:
@@ -354,21 +358,6 @@ class Parser:
         return
 
 
-VALID_THEMES = (
-    "none",
-    "latte",
-    "tol-muted",
-    "okabe-ito",
-    "matlab",
-    "colormath",
-    "classic",
-    "print",
-    "flexoki",
-    "slides",
-    "evan",
-)
-
-
 def _standalone_theme(theme: str) -> str:
     if theme not in VALID_THEMES or theme == "none":
         raise ValueError(f"Invalid embedded theme: {theme}")
@@ -450,7 +439,6 @@ def transpile(
     terse: bool = False,
 ) -> str:
     """Transpile TSQX source text to Asymptote code without touching sys.stdout."""
-    import io
 
     normalized = source.replace("\r\n", "\n").replace("\r", "\n")
     emitter = Emitter(
@@ -510,14 +498,22 @@ def main():
 
     argparser.add_argument(
         "--theme",
-        choices=VALID_THEMES,
-        default="none",
+        choices=("auto", *VALID_THEMES),
+        default="auto",
         help="Embed ldgeo and a preamble. Palettes: latte, tol-muted, okabe-ito, "
-        "matlab, colormath. Omit for unchanged plain TSQX output.",
+        "matlab, colormath. Auto: use project settings, then okabe-ito for semantic input or none for plain input.",
     )
     args = argparser.parse_args()
-    stream = open(args.fname, "r") if args.fname else sys.stdin
-    emitter = Emitter(stream, **vars(args))
+    path = Path(args.fname) if args.fname else None
+    source = path.read_text(encoding="utf-8") if path else sys.stdin.read()
+    if args.theme == "auto":
+        # Batch and extension callers inject their own selected ldgeo exactly once.
+        if os.environ.get("TSQX_TRANSPILE_ONLY") == "1":
+            args.theme = "none"
+        else:
+            project = discover_project_theme(path) if path else None
+            args.theme = project or automatic_theme(source)
+    emitter = Emitter(io.StringIO(source), **vars(args))
     emitter.emit()
 
 

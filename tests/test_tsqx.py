@@ -279,7 +279,7 @@ def test_build_tsqx_invalidates_cache_when_renderer_changes(
     tmp_path, build_script, mock_renderers
 ):
     source = tmp_path / "triangle.tsqx"
-    source.write_text("~triangle A B C\n", encoding="utf-8")
+    source.write_text("~triangle A B C\nA--B / key\n", encoding="utf-8")
 
     for command in ["fake-asy", "fake-asy", "other-asy", "other-asy --flag"]:
         assert build_script.main([str(source), "--asy-cmd", command]) == 0
@@ -352,3 +352,27 @@ def test_terse_abbreviation_with_theme_option(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["tsqx", "--t"])
     compiler.main()
     assert capsys.readouterr().out == compiler.transpile("A = (0, 0)\n", terse=True)
+
+
+def test_default_semantic_theme_and_pins(tmp_path, build_script, monkeypatch, capsys):
+    (tmp_path / ".tsqxrc.json").write_text('{"fileThemes":{"old.tsqx":"classic"}}')
+    for name, pen, expected in [
+        ("old", "given", "classic"),
+        ("new", "claim", "okabe-ito"),
+        ("plain", "blue # / key", "none"),
+    ]:
+        source = tmp_path / f"{name}.tsqx"
+        source.write_text(f"~triangle A B C\nA--B / {pen}\n")
+        monkeypatch.setattr(sys, "argv", ["tsqx", str(source)])
+        compiler.main()
+        cli = capsys.readouterr().out
+        assert build_script.main([str(source), "--standalone", "--no-pdf"]) == 0
+        capsys.readouterr()
+        for output in (cli, source.with_suffix(".asy").read_text()):
+            if expected == "none":
+                assert "applytheme(" not in output
+            else:
+                assert output.count(f'applytheme("{expected}");') == 1
+        monkeypatch.setattr(sys, "argv", ["tsqx", "--theme", "none", str(source)])
+        compiler.main()
+        assert "applytheme(" not in capsys.readouterr().out

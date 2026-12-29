@@ -28,9 +28,12 @@
 
 05 Catppuccin Latte (`latte`) / 06 Paul Tol Muted (`tol-muted`) / 07 Okabe–Ito (`okabe-ito`) / S3 MATLAB Legacy ColorOrder (`matlab`) / ColorMath (`colormath`)
 
-单图可运行 `tsqx --theme latte figure.tsqx > figure.asy`，再用 `asy -f pdf figure.asy`。指定配色会自动加入前导和内联画笔。裸 `tsqx` 保持原始输出。
+单图可运行 `tsqx --theme latte figure.tsqx > figure.asy`，再用 `asy -f pdf figure.asy`。指定配色会自动加入前导和内联画笔。`tsqx` 按文件路径读取项目配置。标准输入没有文件路径，请用 `--theme classic` 等参数指定旧主题。需要交由外部程序注入主题时，使用 `--theme none` 或设置 `TSQX_TRANSPILE_ONLY=1`。
 
-批量脚本通过 `--theme`、项目 `tsqx_theme` 或 `.tsqxrc.json` 的 `theme` 指定 ID。未指定时沿用 classic。
+批量脚本通过 `--theme`、项目 `tsqx_theme` 或 `.tsqxrc.json` 的 `theme` 指定 ID。未配置的语义图默认使用 `okabe-ito`，普通图使用 `none`。
+
+在 `.tsqxrc.json` 中用 `{"fileThemes":{"figures/old.tsqx":"classic"}}` 按相对路径保留旧图。文件设置优先于同层通用设置，显式命令行主题优先于项目设置。移动旧文件时请同步更新路径。
+
 兼容 classic、print、flexoki、slides、evan 和关闭主题的 none。独立导出的 .asy 固定当时画笔，需显式重新生成才会更新。
 主三角形 maintri、内切圆 incirc、相关对象 related 分别沿用 given、circ2、accent（evan 有独立定义）。
 待证关系 claim 使用 key 虚线，辅助构造用 aux。保留 Asymptote 原生命名色。
@@ -39,7 +42,7 @@
 
 | 主题名 | 设计场景 | 视觉特征 |
 | --- | --- | --- |
-| `classic`（默认） | 日常竞赛讲义、电子 PDF | 深炭黑骨架 + 学院蓝主圆 + 松柏绿次圆 + 绯红结论线 |
+| `classic`（兼容） | 日常竞赛讲义、电子 PDF | 深炭黑骨架 + 学院蓝主圆 + 松柏绿次圆 + 绯红结论线 |
 | `print` | 黑白激光打印、校内阶段考试（`quizzes/`） | 纯黑/灰阶 + 线宽与虚实区分 + 实色淡灰填充（规避打印机 alpha 透明黑框） |
 | `flexoki` | 护眼暖纸感阅读 | 低饱和墨纸色（Flexoki 600 阶色板） |
 | `colormath` | ColorMath / 北师大风格长书稿 | 直接对齐 `templates/colormath/ColorMath.cls`（`BNUBlue`、`Orange`、`SYUSGreen`、`THUPurple`） |

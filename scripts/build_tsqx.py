@@ -28,30 +28,24 @@ from tempfile import TemporaryDirectory
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if __name__ == "__main__":
+    # Running scripts/build_tsqx.py from a checkout without installing the wheel.
+    sys.path.insert(0, str(REPO_ROOT))
+
+from tsqx.themes import (  # noqa: E402
+    VALID_THEMES,
+    automatic_theme,
+    discover_project_theme,
+)
+
 DEFAULT_LDGEO = REPO_ROOT / "templates" / "tsqx" / "ldgeo.asy"
 
-VALID_THEMES = (
-    "none",
-    "latte",
-    "tol-muted",
-    "okabe-ito",
-    "matlab",
-    "colormath",
-    "classic",
-    "print",
-    "flexoki",
-    "slides",
-    "evan",
-)
 SCALE_SIZES = {
     "compact": "5.5cm",
     "standard": "7.5cm",
     "wide": "11.5cm",
 }
 
-PROJECT_YAML_THEME_RE = re.compile(
-    r"""^\s*tsqx_theme\s*:\s*(?:"([A-Za-z0-9_-]+)"|'([A-Za-z0-9_-]+)'|([A-Za-z0-9_-]+))\s*(?:#.*)?$"""
-)
 PDFINFO_PAGE_SIZE_RE = re.compile(r"Page size:\s*([0-9.]+)\s*x\s*([0-9.]+)\s*pts")
 _EMITTER_LOCK = threading.Lock()
 
@@ -67,37 +61,6 @@ class BuildResult:
     message: str = ""
     warnings: tuple[str, ...] = ()
     cached: bool = False
-
-
-def discover_project_theme(source_path: Path) -> str | None:
-    """Walk upward from source_path for .tsqxrc.json or project.yaml theme config."""
-    current = source_path.parent if source_path.is_file() else source_path
-    current = current.resolve()
-    while True:
-        rc_path = current / ".tsqxrc.json"
-        if rc_path.is_file():
-            try:
-                data = json.loads(rc_path.read_text(encoding="utf-8"))
-                theme = data.get("theme")
-                if isinstance(theme, str) and theme in VALID_THEMES:
-                    return theme
-            except (OSError, ValueError):
-                pass
-        card_path = current / "project.yaml"
-        if card_path.is_file():
-            try:
-                for line in card_path.read_text(encoding="utf-8").splitlines():
-                    match = PROJECT_YAML_THEME_RE.match(line)
-                    if match:
-                        theme = next((g for g in match.groups() if g is not None), "")
-                        if theme in VALID_THEMES:
-                            return theme
-            except OSError:
-                pass
-        if current == REPO_ROOT or current.parent == current:
-            break
-        current = current.parent
-    return None
 
 
 def inline_ldgeo_into_asy(asy_source: str, ldgeo_path: Path, theme: str) -> str:
@@ -224,6 +187,7 @@ def _transpile_tsqx(
         tsqx_proc = subprocess.run(
             tsqx_args,
             stdin=fh,
+            env={**os.environ, "TSQX_TRANSPILE_ONLY": "1"},
             text=True,
             capture_output=True,
             check=False,
@@ -379,7 +343,11 @@ def _compile_one_impl(
     ldgeo_bytes_cache: bytes | None = None,
 ) -> tuple[BuildResult, dict[str, Any] | None]:
     source_path = source_path.resolve()
-    effective_theme = theme or discover_project_theme(source_path) or "classic"
+    source_bytes = source_path.read_bytes()
+    source_text = source_bytes.decode("utf-8")
+    effective_theme = (
+        theme or discover_project_theme(source_path) or automatic_theme(source_text)
+    )
     if effective_theme not in VALID_THEMES:
         return (
             BuildResult(
@@ -418,7 +386,6 @@ def _compile_one_impl(
             None,
         )
 
-    source_bytes = source_path.read_bytes()
     ldgeo_bytes = (
         ldgeo_bytes_cache
         if ldgeo_bytes_cache is not None
@@ -468,8 +435,6 @@ def _compile_one_impl(
                 ),
                 cached_entry,
             )
-
-    source_text = source_bytes.decode("utf-8")
 
     with TemporaryDirectory(prefix=f".{source_path.stem}-tsqx-", dir=out_dir) as tmp:
         staging = Path(tmp)
@@ -694,7 +659,7 @@ def main(argv: list[str] | None = None) -> int:
         "--theme",
         choices=VALID_THEMES,
         default=None,
-        help="主配色 latte / tol-muted / okabe-ito / matlab / colormath；省略时自动读取 .tsqxrc.json / project.yaml，否则默认 classic",
+        help="主配色 latte / tol-muted / okabe-ito / matlab / colormath；省略时自动读取 .tsqxrc.json / project.yaml，否则语义图使用 okabe-ito，普通图使用 none",
     )
     parser.add_argument(
         "--scale",
