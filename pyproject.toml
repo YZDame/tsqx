@@ -8,6 +8,9 @@ path = "tsqx/__about__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["tsqx"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"templates/tsqx/ldgeo.asy" = "tsqx/ldgeo.asy"
+
 [tool.hatch.envs.default.scripts]
 tsqx = "python -m tsqx"
 

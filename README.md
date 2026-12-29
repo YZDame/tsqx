@@ -14,7 +14,7 @@
 
 - **完全手册**：[《11 分钟学会 tsqx：竞赛几何作图完全手册》PDF](examples/tsqx_example.pdf) 及其 [LaTeX 源码](examples/tsqx_example.tex)
 - **进阶参考**：[语法与几何函数参考](docs/syntax-reference.md) · [语义化主题指南](docs/theme-guide.md) · [编译与故障排查](docs/troubleshooting.md)
-- **共享主题与几何库**：[`templates/tsqx/ldgeo.asy`](templates/tsqx/ldgeo.asy)（`classic` / `print` / `flexoki` / `colormath` / `slides` 五套主题与几何断言）
+- **共享主题与几何库**：[`templates/tsqx/ldgeo.asy`](templates/tsqx/ldgeo.asy)（`latte` / `tol-muted` / `okabe-ito` / `matlab` / `colormath`，保留既有主题与几何断言）
 - **VS Code 扩展**：[YZDame/tsqx-compiler](https://github.com/YZDame/tsqx-compiler)（编译、实时预览、主题切换、独立导出与词法防错诊断）
 - **AI 作图 Skill**：[YZDame/ld-stack](https://github.com/YZDame/ld-stack)（`skills/tsqx-gen`，从自然语言或参考图生成带断言与语义样式的 TSQX）
 - **上游语言实现**：[vEnhance/tsqx](https://github.com/vEnhance/tsqx)（语法与编译器实现的权威来源）

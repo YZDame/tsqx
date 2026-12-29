@@ -1,7 +1,12 @@
+import io
+import os
 import re
 import sys
 from io import TextIOWrapper
+from pathlib import Path
 from typing import Any, Generator, TextIO, TypedDict
+
+from tsqx.themes import VALID_THEMES, automatic_theme, discover_project_theme
 
 
 def generate_points(kind: str, n: int) -> list[str]:
@@ -353,6 +358,17 @@ class Parser:
         return
 
 
+def _standalone_theme(theme: str) -> str:
+    if theme not in VALID_THEMES or theme == "none":
+        raise ValueError(f"Invalid embedded theme: {theme}")
+    path = Path(__file__).with_name("ldgeo.asy")
+    if not path.is_file():  # source checkout / editable install
+        path = path.parent.parent / "templates" / "tsqx" / "ldgeo.asy"
+    return path.read_text(encoding="utf-8").replace(
+        "applytheme(_ldgeo_init_theme());", f'applytheme("{theme}");'
+    )
+
+
 class Emitter:
     def __init__(
         self,
@@ -360,7 +376,8 @@ class Emitter:
         **args: Any,
     ):
         self.lines = lines
-        self.preamble = args.get("preamble", False)
+        self.theme = args.get("theme", "none")
+        self.preamble = args.get("preamble", False) or self.theme != "none"
         self.size = args.get("size", "8cm")
         self.parser = Parser(**args)
         self.terse = args.get("terse", False)
@@ -369,6 +386,10 @@ class Emitter:
         out: list[str] = []
         if self.preamble:
             out.append(GENERIC_PREAMBLE % self.size)
+        if self.theme != "none":
+            out.append(f"// --- Begin inlined ldgeo.asy (theme: {self.theme}) ---")
+            out.append(_standalone_theme(self.theme))
+            out.append("// --- End inlined ldgeo.asy ---")
 
         original_parts: list[str] = []
         op_structs = []
@@ -418,7 +439,6 @@ def transpile(
     terse: bool = False,
 ) -> str:
     """Transpile TSQX source text to Asymptote code without touching sys.stdout."""
-    import io
 
     normalized = source.replace("\r\n", "\n").replace("\r", "\n")
     emitter = Emitter(
@@ -469,15 +489,31 @@ def main():
     argparser.add_argument(
         "-t",
         "--terse",
+        "--t",  # Preserve argparse abbreviation after adding --theme.
         help="Hide the advertisement and orig source",
         action="store_true",
         dest="terse",
         default=False,
     )
 
+    argparser.add_argument(
+        "--theme",
+        choices=("auto", *VALID_THEMES),
+        default="auto",
+        help="Embed ldgeo and a preamble. Palettes: latte, tol-muted, okabe-ito, "
+        "matlab, colormath. Auto: use project settings, then okabe-ito for semantic input or none for plain input.",
+    )
     args = argparser.parse_args()
-    stream = open(args.fname, "r") if args.fname else sys.stdin
-    emitter = Emitter(stream, **vars(args))
+    path = Path(args.fname) if args.fname else None
+    source = path.read_text(encoding="utf-8") if path else sys.stdin.read()
+    if args.theme == "auto":
+        # Batch and extension callers inject their own selected ldgeo exactly once.
+        if os.environ.get("TSQX_TRANSPILE_ONLY") == "1":
+            args.theme = "none"
+        else:
+            project = discover_project_theme(path) if path else None
+            args.theme = project or automatic_theme(source)
+    emitter = Emitter(io.StringIO(source), **vars(args))
     emitter.emit()
 
 
