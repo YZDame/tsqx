@@ -30,7 +30,19 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_LDGEO = REPO_ROOT / "templates" / "tsqx" / "ldgeo.asy"
 
-VALID_THEMES = ("none", "classic", "print", "flexoki", "colormath", "slides")
+VALID_THEMES = (
+    "none",
+    "latte",
+    "tol-muted",
+    "okabe-ito",
+    "matlab",
+    "colormath",
+    "classic",
+    "print",
+    "flexoki",
+    "slides",
+    "evan",
+)
 SCALE_SIZES = {
     "compact": "5.5cm",
     "standard": "7.5cm",
@@ -682,7 +694,7 @@ def main(argv: list[str] | None = None) -> int:
         "--theme",
         choices=VALID_THEMES,
         default=None,
-        help="覆盖样式主题；省略时自动读取 .tsqxrc.json / project.yaml，否则默认 classic",
+        help="主配色 latte / tol-muted / okabe-ito / matlab / colormath；省略时自动读取 .tsqxrc.json / project.yaml，否则默认 classic",
     )
     parser.add_argument(
         "--scale",

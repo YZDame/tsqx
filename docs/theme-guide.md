@@ -24,7 +24,18 @@
 | `fill2` | 次区域淡填色 | 内切圆、垂足三角形、第二圆淡底 |
 | `fillkey` | 重点区域淡填色 | 核心目标区域 |
 
-## 3. 五套预设主题
+## 3. 主题选择
+
+05 Catppuccin Latte (`latte`) / 06 Paul Tol Muted (`tol-muted`) / 07 Okabe–Ito (`okabe-ito`) / S3 MATLAB Legacy ColorOrder (`matlab`) / ColorMath (`colormath`)
+
+单图可运行 `tsqx --theme latte figure.tsqx > figure.asy`，再用 `asy -f pdf figure.asy`。指定配色会自动加入前导和内联画笔。裸 `tsqx` 保持原始输出。
+
+批量脚本通过 `--theme`、项目 `tsqx_theme` 或 `.tsqxrc.json` 的 `theme` 指定 ID。未指定时沿用 classic。
+兼容 classic、print、flexoki、slides、evan 和关闭主题的 none。独立导出的 .asy 固定当时画笔，需显式重新生成才会更新。
+主三角形 maintri、内切圆 incirc、相关对象 related 分别沿用 given、circ2、accent（evan 有独立定义）。
+待证关系 claim 使用 key 虚线，辅助构造用 aux。保留 Asymptote 原生命名色。
+
+### 既有预设
 
 | 主题名 | 设计场景 | 视觉特征 |
 | --- | --- | --- |
