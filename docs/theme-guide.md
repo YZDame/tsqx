@@ -1,14 +1,14 @@
 # TSQX 语义化样式与主题切换指南
 
-> 下文关于笔函数的限制适用于 v1。`--v2` 支持 `A--B / linewidth(1.2)`。新语义图默认 Okabe–Ito，已有项目配置及图中显式笔色继续生效。切换语法无需改写配色。
+> v2 支持 `A--B / linewidth(2)`。新语义图默认 Okabe–Ito，已有配置和显式颜色继续生效。
 
 本指南说明如何在 `.tsqx` 源码中用**语义角色**代替零散的颜色名，实现类似 CSS 主题表的“改一个参数、整篇讲义全部插图统一换肤”。
 
 ## 1. 为什么采用“语义令牌 + 编译期注入”
 
 1. **视觉层级稳定**：竞赛平面几何图只需要区分 5 层信息（基底填色、已知骨架、主/次圆系、辅助虚线、核心结论线），而不是十几种随机高饱和色。
-2. **绕开 TSQX 词法限制**：原版 `tsqx` 不允许在 `/` 后书写 `rgb("...")`、`gray(0.5)`、`linewidth(1.2)` 等带括号函数；而预先定义好的无括号笔变量名（如 `given`、`aux`、`key`、`fill1`）完全兼容原版 `tsqx`。
-3. **零样板源码**：通过 Asymptote 的 `-autoimport ldgeo -u <theme>` 在编译期注入样式，`.tsqx` 源文件无需写 `!import`，仍然保持最短可读形态；对外分享 `.asy` 时使用 `--standalone` 即可一键将主题与辅助函数内联进单个文件。
+2. **复用画笔**。语义名兼容 v1 和 v2。旧 v1 项目避免直接在画笔区写函数。
+3. **加载主题**。Book CLI 内联所需定义，上游需在 Asymptote 阶段加载。
 
 ## 2. 语义笔令牌表（`templates/tsqx/ldgeo.asy`）
 
@@ -32,7 +32,7 @@
 
 05 Catppuccin Latte (`latte`) / 06 Paul Tol Muted (`tol-muted`) / 07 Okabe–Ito (`okabe-ito`) / S3 MATLAB Legacy ColorOrder (`matlab`) / ColorMath (`colormath`)
 
-单图可运行 `tsqx --theme latte figure.tsqx > figure.asy`，再用 `asy -f pdf figure.asy`。指定配色会自动加入前导和内联画笔。`tsqx` 按文件路径读取项目配置。标准输入没有文件路径，请用 `--theme classic` 等参数指定旧主题。需要交由外部程序注入主题时，使用 `--theme none` 或设置 `TSQX_TRANSPILE_ONLY=1`。
+单图可运行 `tsqx --v2 -p --theme latte figure.tsqx > figure.asy`，再用 `asy -f pdf figure.asy`。指定配色会自动加入前导和内联画笔。`tsqx` 按文件路径读取项目配置。标准输入没有文件路径，请用 `--theme classic` 等参数指定旧主题。需要交由外部程序注入主题时，使用 `--theme none` 或设置 `TSQX_TRANSPILE_ONLY=1`。
 
 批量脚本通过 `--theme`、项目 `tsqx_theme` 或 `.tsqxrc.json` 的 `theme` 指定 ID。未配置的语义图默认使用 `okabe-ito`，普通图使用 `none`。
 
@@ -54,18 +54,14 @@
 
 ## 4. 三种切换方式
 
-### 方式 A：批量构建脚本（整篇讲义一键换肤）
+### 方式 A：Book 分支的 v2 命令
 
 ```bash
-# 讲义用 ColorMath 主题
-python3 scripts/build_tsqx.py lectures/2026夏/202608/某个专题/ --theme colormath --scale standard
-
-# 试卷用黑白印刷主题
-python3 scripts/build_tsqx.py quizzes/competition/某场竞赛/figures/ --theme print --scale compact
-
-# 导出独立可分享的 .asy（内联 ldgeo.asy 与所选主题）
-python3 scripts/build_tsqx.py figure.tsqx --theme classic --standalone --check-png
+tsqx --v2 -p examples/figures/theme_demo.tsqx --theme print > study.asy
+asy -f pdf study.asy
 ```
+
+旧批处理脚本 `scripts/build_tsqx.py` 仅用于 v1。
 
 ### 方式 B：项目级声明（零参数自动匹配）
 
@@ -83,13 +79,13 @@ tsqx_theme: colormath
 }
 ```
 
-此后直接运行 `python3 scripts/build_tsqx.py <项目目录>` 或在 VS Code 中编译，都会自动应用对应主题。
+此后直接运行 `tsqx --v2 -p figure.tsqx > figure.asy` 或在 VS Code 中编译，都会自动应用对应主题。
 
-### 方式 C：原生命令行调用
+### 方式 C：上游 v2.0.0 与外部主题
 
 ```bash
-tsqx -p -s 7.5cm < fig.tsqx > fig.asy
-ASYMPTOTE_DIR=/path/to/templates/tsqx asy -autoimport ldgeo -u print -f pdf -o fig fig.asy
+tsqx -p -s 7.5cm examples/figures/theme_demo.tsqx > fig.asy
+ASYMPTOTE_DIR="$PWD/templates/tsqx" asy -autoimport ldgeo -u print -f pdf -o fig fig.asy
 ```
 
 ## 5. 物理尺度与字号 1:1 规范
