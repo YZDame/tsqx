@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Generator, TextIO, TypedDict
 
 from tsqx.themes import VALID_THEMES, automatic_theme, discover_project_theme
+from tsqx.v2.parser import Parser as V2Parser
 
 
 def generate_points(kind: str, n: int) -> list[str]:
@@ -380,36 +381,47 @@ class Emitter:
         self.preamble = args.get("preamble", False) or self.theme != "none"
         self.size = args.get("size", "8cm")
         self.parser = Parser(**args)
+        self.v2_parser = V2Parser(**args) if args.get("v2") else None
         self.terse = args.get("terse", False)
 
     def render(self) -> str:
         out: list[str] = []
         if self.preamble:
-            out.append(GENERIC_PREAMBLE % self.size)
+            preamble = GENERIC_PREAMBLE
+            if self.v2_parser:
+                preamble = """import geometry;
+size(%s);
+usepackage("amsmath");
+usepackage("amssymb");
+settings.tex="pdflatex";
+settings.outformat="pdf";"""
+            out.append(preamble % self.size)
         if self.theme != "none":
             out.append(f"// --- Begin inlined ldgeo.asy (theme: {self.theme}) ---")
             out.append(_standalone_theme(self.theme))
             out.append("// --- End inlined ldgeo.asy ---")
 
         original_parts: list[str] = []
-        op_structs = []
-        for line in self.lines:
+        posts: list[str] = []
+        for lineno, line in enumerate(self.lines, 1):
             original_parts.append(line)
-            for op_struct in self.parser.parse(line):
-                op_structs.append(op_struct)
-
-        for op_struct in op_structs:
-            out.append(
-                (
-                    op_struct["op"].emit()
-                    + (f" // {c}" if (c := op_struct["comment"].rstrip()) else "")
-                ).strip()
-            )
+            if self.v2_parser:
+                try:
+                    for op in self.v2_parser.parse(line):
+                        out.append(op.emit())
+                        if post := op.post_emit():
+                            posts.append(post)
+                except SyntaxError as exc:
+                    raise SyntaxError(f"line {lineno}: {exc}") from None
+            else:
+                for item in self.parser.parse(line):
+                    comment = item["comment"].rstrip()
+                    suffix = f" // {comment}" if comment else ""
+                    out.append((item["op"].emit() + suffix).strip())
+                    if post := item["op"].post_emit():
+                        posts.append(post)
         out.append("")
-
-        for op_struct in op_structs:
-            if post := op_struct["op"].post_emit():
-                out.append(post)
+        out.extend(posts)
 
         if not self.terse:
             original_raw = "".join(original_parts)
@@ -437,6 +449,7 @@ def transpile(
     size: str = "8cm",
     soft_label: bool = False,
     terse: bool = False,
+    v2: bool = False,
 ) -> str:
     """Transpile TSQX source text to Asymptote code without touching sys.stdout."""
 
@@ -447,6 +460,7 @@ def transpile(
         size=size,
         soft_label=soft_label,
         terse=terse,
+        v2=v2,
     )
     return emitter.render()
 
@@ -503,6 +517,9 @@ def main():
         help="Embed ldgeo and a preamble. Palettes: latte, tol-muted, okabe-ito, "
         "matlab, colormath. Auto: use project settings, then okabe-ito for semantic input or none for plain input.",
     )
+    argparser.add_argument(
+        "--v2", action="store_true", help="Use TSQX 2.0 grammar and native geometry"
+    )
     args = argparser.parse_args()
     path = Path(args.fname) if args.fname else None
     source = path.read_text(encoding="utf-8") if path else sys.stdin.read()
@@ -514,7 +531,10 @@ def main():
             project = discover_project_theme(path) if path else None
             args.theme = project or automatic_theme(source)
     emitter = Emitter(io.StringIO(source), **vars(args))
-    emitter.emit()
+    try:
+        emitter.emit()
+    except SyntaxError as exc:
+        argparser.error(str(exc))
 
 
 if __name__ == "__main__":
