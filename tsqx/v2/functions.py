@@ -29,10 +29,10 @@ SPECIAL_FUNCTIONS: dict[str, Callable[..., str]] = {
     "CP": lambda P, A: f"circle({P}, abs({A}-{_wrap(P)}))",
     "CR": lambda P, r: f"circle({P}, {r})",
     "IP": lambda p, q: f"plain.intersectionpoints({p}, {q})[0]",
-    "plus": lambda *args: "(" + "+".join(args) + ")",
-    "minus": lambda *args: "(" + "-".join(args) + ")",
-    "mult": lambda *args: "(" + "*".join(args) + ")",
-    "divide": lambda *args: "(" + "/".join(args) + ")",
+    "plus": lambda *args: "(" + "+".join(map(_wrap, args)) + ")",
+    "minus": lambda *args: "(" + "-".join(map(_wrap, args)) + ")",
+    "mult": lambda *args: "(" + "*".join(map(_wrap, args)) + ")",
+    "divide": lambda *args: "(" + "/".join(map(_wrap, args)) + ")",
     "OP": lambda p, q: f"plain.intersectionpoints({p}, {q})[1]",
 }
 

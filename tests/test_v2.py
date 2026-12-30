@@ -32,3 +32,13 @@ def test_cli_v2_theme_and_legacy_default(tmp_path):
     assert "pair H = projection(B, C)*A;" in new
     assert new.count("Begin inlined ldgeo.asy") == 1
     assert "draw(A--H, blue);" in new
+
+
+def test_arithmetic_groups_expanded_arguments():
+    result = transpile(
+        "P = mult(reflpoint(A,B),2)\nQ = minus B (reflpoint A B)\nR = divide A (x+y)",
+        v2=True,
+    )
+    assert "pair P = ((-A+2*B)*2);" in result
+    assert "pair Q = (B-(-A+2*B));" in result
+    assert "pair R = (A/(x+y));" in result
