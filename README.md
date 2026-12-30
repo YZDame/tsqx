@@ -72,3 +72,9 @@ tsqx/
 
 - 上游仓库：<https://github.com/vEnhance/tsqx>
 - 本仓库：以中文文档和中文示例为主的衍生维护版本
+
+## TSQX 2.0 兼容模式
+
+`tsqx --v2 -p file.tsqx` 或 `transpile(source, v2=True, preamble=True)` 启用原生 geometry。默认保留 v1 和旧前导函数。主题仍由项目或 `--theme` 控制，新语义图默认 Okabe–Ito。原始 `!` 行不会替换旧函数。
+
+`tsqx/v2` 来自 [上游 v2.0.0](https://github.com/vEnhance/tsqx/tree/v2.0.0) 的 MIT 解析器和操作模块，调整了导入路径。上游要求 Python 3.11，无运行时第三方依赖。本地保留原有 CLI 和内存接口。减号前有空格、后无空格时，`f A -B` 有两个参数，`f A - B` 只有一个。用 `second O A P` 替代旧的特殊简写。迁移前先在副本上查看上游 `docs/migrate_v2.py` 的差异，不自动执行 `--write`。

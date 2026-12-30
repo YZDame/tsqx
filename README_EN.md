@@ -52,3 +52,7 @@ tsqx/
 
 - Upstream: <https://github.com/vEnhance/tsqx>
 - This repo: a Chinese-docs-oriented derivative for public use
+
+## TSQX 2.0
+
+Use `tsqx --v2 -p file.tsqx` or `transpile(source, v2=True, preamble=True)` for the [v2.0.0 grammar](https://github.com/vEnhance/tsqx/tree/v2.0.0) and native geometry. The default retains v1 helpers. Raw Asymptote lines need manual review. In v2, `f A -B` has two arguments and `f A - B` has one. Existing theme selection is unchanged.
