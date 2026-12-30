@@ -9,6 +9,7 @@ VALID_THEMES = (
     "latte",
     "tol-muted",
     "okabe-ito",
+    "okabe-ito-v1",
     "matlab",
     "colormath",
     "classic",

@@ -20,13 +20,15 @@
 | `key`     | 第一核心结论线（加粗强调） | 待证共线、欧拉线、根轴、极线                                   |
 | `accent`  | 第二强调线                 | 切线、垂足三角形轮廓、对照路径                                 |
 | `circ`    | 主圆                       | 外接圆、题设主圆                                               |
-| `circ2`   | 次圆                       | 内切圆、九点圆、辅助圆                                         |
+| `circ2`   | 次圆                       | 构造用九点圆、辅助圆                                         |
 | `mark`    | 几何标记                   | 直角标 `rightanglemark`、角弧 `anglemark`、等长刻度 `pathtick` |
 | `fill1`   | 主基底淡填色               | 原三角形、主圆淡底                                             |
 | `fill2`   | 次区域淡填色               | 内切圆、垂足三角形、第二圆淡底                                 |
 | `fillkey` | 重点区域淡填色             | 核心目标区域                                                   |
 
 ## 3. 主题选择
+
+默认 `okabe-ito` 下，辅助圆用 `circ2`（绿色 #009E73，0.52 pt 实线），已知圆用 `circ` 或 `incirc`（均为 0.70 pt 实线）。直角、角弧和等长刻度统一用 `mark`（#555555，0.55 pt）。旧版 Okabe–Ito 图请在重新编译前通过 `.tsqxrc.json` 的 `fileThemes` 将对应路径指定为 `okabe-ito-v1`（辅助圆 0.70 pt，标记 #808080、0.50 pt）。未固定版本的 `okabe-ito` 会使用新画笔。
 
 05 Catppuccin Latte (`latte`) / 06 Paul Tol Muted (`tol-muted`) / 07 Okabe–Ito (`okabe-ito`) / S3 MATLAB Legacy ColorOrder (`matlab`) / ColorMath (`colormath`)
 
@@ -37,7 +39,7 @@
 在 `.tsqxrc.json` 中用 `{"fileThemes":{"figures/old.tsqx":"classic"}}` 按相对路径保留旧图。文件设置优先于同层通用设置，显式命令行主题优先于项目设置。移动旧文件时请同步更新路径。
 
 兼容 classic、print、flexoki、slides、evan 和关闭主题的 none。独立导出的 .asy 固定当时画笔，需显式重新生成才会更新。
-主三角形 maintri、内切圆 incirc、相关对象 related 分别沿用 given、circ2、accent（evan 有独立定义）。
+主三角形 maintri、内切圆 incirc、相关对象 related 分别沿用 given、circ2、accent（evan 有独立定义，okabe-ito 的 incirc 固定为 0.70 pt）。
 待证关系 claim 使用 key 虚线，辅助构造用 aux。保留 Asymptote 原生命名色。
 
 ### 既有预设
