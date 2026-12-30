@@ -355,9 +355,12 @@ def test_terse_abbreviation_with_theme_option(monkeypatch, capsys):
 
 
 def test_default_semantic_theme_and_pins(tmp_path, build_script, monkeypatch, capsys):
-    (tmp_path / ".tsqxrc.json").write_text('{"fileThemes":{"old.tsqx":"classic"}}')
+    (tmp_path / ".tsqxrc.json").write_text(
+        '{"fileThemes":{"old.tsqx":"classic","v1.tsqx":"okabe-ito-v1"}}'
+    )
     for name, pen, expected in [
         ("old", "given", "classic"),
+        ("v1", "circ2", "okabe-ito-v1"),
         ("new", "claim", "okabe-ito"),
         ("plain", "blue # / key", "none"),
     ]:
