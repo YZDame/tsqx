@@ -1,5 +1,7 @@
 # TSQX 语法与几何函数完全参考
 
+> 下文的旧解析器规则适用于默认 v1。使用本仓库的 `--v2` 时，以 [上游 2.0 规范](https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/SPEC.md) 为准。`P = A - B` 是减法，`P = A -B` 则调用 `A(-B)`。可使用 `refl P A B`、`reflpoint X M` 和 `second O A P`。
+
 > 本文以 [vEnhance/tsqx](https://github.com/vEnhance/tsqx) 解析器源码（`tsqx/__main__.py`）以及本仓库实测环境（PyPI `tsqx` + Asymptote 2.87）为事实依据，与 [TSQX 中文完全手册](../examples/tsqx_example.pdf) 同步维护。
 
 ## 1. 输入与编译链路
@@ -10,12 +12,12 @@ figure.tsqx  --[tsqx -p -s 7.5cm]-->  figure.asy  --[asy -autoimport ldgeo -u cl
 
 常用命令行参数：
 
-| 参数 | 作用 | 典型场景 |
-| --- | --- | --- |
-| `-p` / `--pre` | 添加独立运行所需的 Asymptote 前导代码（含 `import geometry;`、`foot`、`CP`、`IP`、`OP`、`Line` 与 `size(...)`） | 独立编译 `.tsqx -> .asy -> .pdf` 时**必加** |
-| `-s <尺寸>` / `--size <尺寸>` | 设置前导代码中的 `size(...)`，默认 `8cm` | 按 1:1 物理宽度控制插图字号，例如 `-s 7.5cm` |
-| `-b` / `--soft-label` | 默认 `=` 仅标注字母、不画圆点；`;=` 改为带圆点标注 | 模仿传统几何教科书无黑点风格 |
-| `-t` / `--terse` | 省略输出 `.asy` 末尾的来源注释块 | 批量构建或精简输出 |
+| 参数                          | 作用                                                                                                            | 典型场景                                     |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `-p` / `--pre`                | 添加独立运行所需的 Asymptote 前导代码（含 `import geometry;`、`foot`、`CP`、`IP`、`OP`、`Line` 与 `size(...)`） | 独立编译 `.tsqx -> .asy -> .pdf` 时**必加**  |
+| `-s <尺寸>` / `--size <尺寸>` | 设置前导代码中的 `size(...)`，默认 `8cm`                                                                        | 按 1:1 物理宽度控制插图字号，例如 `-s 7.5cm` |
+| `-b` / `--soft-label`         | 默认 `=` 仅标注字母、不画圆点；`;=` 改为带圆点标注                                                              | 模仿传统几何教科书无黑点风格                 |
+| `-t` / `--terse`              | 省略输出 `.asy` 末尾的来源注释块                                                                                | 批量构建或精简输出                           |
 
 ---
 
@@ -29,22 +31,22 @@ figure.tsqx  --[tsqx -p -s 7.5cm]-->  figure.asy  --[asy -autoimport ldgeo -u cl
 
 点修饰符对照（常规模式，未加 `-b`）：
 
-| 写法 | 画圆点 | 画标签 | 常见用途 |
-| --- | :---: | :---: | --- |
-| `=` 或 `dl=` | 是 | 是 | 默认顶点与主要交点 |
-| `:=` | 否 | 否 | 仅参与计算的辅助点 |
-| `.=` 或 `d=` | 是 | 否 | 标记圆心、辅助点位而不贴字 |
-| `;=` 或 `l=` | 否 | 是 | 仅贴字母、不压黑点（如垂足、中点） |
+| 写法         | 画圆点 | 画标签 | 常见用途                           |
+| ------------ | :----: | :----: | ---------------------------------- |
+| `=` 或 `dl=` |   是   |   是   | 默认顶点与主要交点                 |
+| `:=`         |   否   |   否   | 仅参与计算的辅助点                 |
+| `.=` 或 `d=` |   是   |   否   | 标记圆心、辅助点位而不贴字         |
+| `;=` 或 `l=` |   否   |   是   | 仅贴字母、不压黑点（如垂足、中点） |
 
 标签方向支持 4 种写法：
 
-| 写法 | 生成的 Asymptote 方向 | 说明 |
-| --- | --- | --- |
-| 省略 | `dir(P)` | 沿原点到 `P` 的射线外推；对单位圆上的点较准确，内部点建议显式指定 |
-| 方位词：`N`、`NE`、`SW` 等 | `plain.NE` | 8 方位简写，须匹配 `N?S?E?W?` |
-| 整数度数：`45`、`270` | `dir(45)` | 逆时针角度（度），最常用 |
-| 线性偏移：`2S3E`、`1N2W` | `2*plain.S+3*plain.E` | 远离密集线段 |
-| 极径偏移：`1.5R30` | `1.5*dir(30)` | 沿 `30°` 拉远 1.5 倍距离 |
+| 写法                       | 生成的 Asymptote 方向 | 说明                                                              |
+| -------------------------- | --------------------- | ----------------------------------------------------------------- |
+| 省略                       | `dir(P)`              | 沿原点到 `P` 的射线外推；对单位圆上的点较准确，内部点建议显式指定 |
+| 方位词：`N`、`NE`、`SW` 等 | `plain.NE`            | 8 方位简写，须匹配 `N?S?E?W?`                                     |
+| 整数度数：`45`、`270`      | `dir(45)`             | 逆时针角度（度），最常用                                          |
+| 线性偏移：`2S3E`、`1N2W`   | `2*plain.S+3*plain.E` | 远离密集线段                                                      |
+| 极径偏移：`1.5R30`         | `1.5*dir(30)`         | 沿 `30°` 拉远 1.5 倍距离                                          |
 
 特殊点名自动转义：
 
@@ -66,10 +68,10 @@ figure.tsqx  --[tsqx -p -s 7.5cm]-->  figure.asy  --[asy -autoimport ldgeo -u cl
 
 ### 2.3 快捷宏
 
-| 宏 | 展开结果 | 说明 |
-| --- | --- | --- |
-| `~triangle A B C` | `A = dir 110`、`B = dir 210`、`C = dir 330` | 仅定义三点，**不单独设置图幅尺寸** |
-| `~regular A B C D E` | 从 `90°` 起按 `360°/n` 等分单位圆 | 任意正 `n` 边形 |
+| 宏                   | 展开结果                                    | 说明                               |
+| -------------------- | ------------------------------------------- | ---------------------------------- |
+| `~triangle A B C`    | `A = dir 110`、`B = dir 210`、`C = dir 330` | 仅定义三点，**不单独设置图幅尺寸** |
+| `~regular A B C D E` | 从 `90°` 起按 `360°/n` 等分单位圆           | 任意正 `n` 边形                    |
 
 ### 2.4 注释与原生 Asymptote 逃生舱
 
@@ -84,39 +86,39 @@ figure.tsqx  --[tsqx -p -s 7.5cm]-->  figure.asy  --[asy -autoimport ldgeo -u cl
 
 ### 3.1 `tsqx -p` 默认直接可用
 
-| 类别 | 函数 | 说明 |
-| --- | --- | --- |
-| 点构造 | `dir a` | 单位圆上角度 `a`（度）的点 |
-| | `midpoint A--B` | 线段/路径中点 |
-| | `foot P A B` | 点 `P` 到直线 `AB` 的垂足 |
-| | `extension A B C D` | 直线 `AB` 与直线 `CD` 的交点 |
-| | `circumcenter A B C` | 外心 |
-| | `orthocenter A B C` | 垂心 |
-| | `incenter A B C` | 内心 |
-| | `centroid A B C` | 重心 |
-| | `excenter A B C` | 旁心（`import geometry` 自带，Wiki 未列） |
-| | `IP p q` / `OP p q` | 两路径的第 0 / 第 1 个交点（**顺序不保证对应“另一交点”**） |
-| 变换 | `(rotate a O)(P)` | 绕 `O` 逆时针旋转 `a` 度 |
-| | `(reflect A B)(P)` | 关于直线 `AB` 反射 |
-| | `(scale k O)(P)` | 以 `O` 为中心缩放 `k` 倍 |
-| | `(shift v)(P)` | 平移向量 `v` |
-| 路径 | `circumcircle A B C` / `incircle A B C` | 外接圆 / 内切圆 |
-| | `CP O A` / `CR O r` / `unitcircle` | 过 `A` 的圆 / 半径 `r` 的圆 / 单位圆 |
-| | `Line A B` | 过 `A, B` 两端各延展 0.6 倍的直线段 |
-| 算术 | `plus` / `minus` / `mult` / `divide` | 前缀算术运算符，规避中缀空格歧义 |
+| 类别   | 函数                                    | 说明                                                       |
+| ------ | --------------------------------------- | ---------------------------------------------------------- |
+| 点构造 | `dir a`                                 | 单位圆上角度 `a`（度）的点                                 |
+|        | `midpoint A--B`                         | 线段/路径中点                                              |
+|        | `foot P A B`                            | 点 `P` 到直线 `AB` 的垂足                                  |
+|        | `extension A B C D`                     | 直线 `AB` 与直线 `CD` 的交点                               |
+|        | `circumcenter A B C`                    | 外心                                                       |
+|        | `orthocenter A B C`                     | 垂心                                                       |
+|        | `incenter A B C`                        | 内心                                                       |
+|        | `centroid A B C`                        | 重心                                                       |
+|        | `excenter A B C`                        | 旁心（`import geometry` 自带，Wiki 未列）                  |
+|        | `IP p q` / `OP p q`                     | 两路径的第 0 / 第 1 个交点（**顺序不保证对应“另一交点”**） |
+| 变换   | `(rotate a O)(P)`                       | 绕 `O` 逆时针旋转 `a` 度                                   |
+|        | `(reflect A B)(P)`                      | 关于直线 `AB` 反射                                         |
+|        | `(scale k O)(P)`                        | 以 `O` 为中心缩放 `k` 倍                                   |
+|        | `(shift v)(P)`                          | 平移向量 `v`                                               |
+| 路径   | `circumcircle A B C` / `incircle A B C` | 外接圆 / 内切圆                                            |
+|        | `CP O A` / `CR O r` / `unitcircle`      | 过 `A` 的圆 / 半径 `r` 的圆 / 单位圆                       |
+|        | `Line A B`                              | 过 `A, B` 两端各延展 0.6 倍的直线段                        |
+| 算术   | `plus` / `minus` / `mult` / `divide`    | 前缀算术运算符，规避中缀空格歧义                           |
 
 ### 3.2 官方 Wiki 列出但标准 `tsqx -p` 缺失的函数（由 `ldgeo.asy` 补齐）
 
-| Wiki 提及的写法 | 标准 `tsqx -p` 表现 | `ldgeo.asy` 推荐替代 |
-| --- | --- | --- |
-| `anglemark A B C` | 报错：`no matching variable` | `anglemark A B C / mark` |
-| `rightanglemark A B C` | 报错：`no matching variable` | `rightanglemark A B C / mark` |
-| `pathticks (A--B) 2` | 报错：`no matching variable` | `pathtick A B 2 / mark` |
-| `bisectorpoint A B C` | 报错：`no matching variable` | `bisectorPt A B C` / `extBisectorPt A B C` |
-| `tangent P c 1` | 报错：`no matching function` | `tangentPtR P O r 1` 或 `tangentPt P O A 1` |
-| `IP p q n`（3 参数） | 报错：签名不匹配 | `other c l X` 或 `otherPt c A B` |
-| `intersect p q` | 返回 `real[]` 而非 `pair` | 用 `extension`（直线）或 `otherPt`（圆线） |
-| `arc A B a1 a2` | 签名不匹配（`arc(center, r, a1, a2)` 需传半径） | `!draw(arc(O, abs(A-O), a1, a2), circ);` |
+| Wiki 提及的写法        | 标准 `tsqx -p` 表现                             | `ldgeo.asy` 推荐替代                        |
+| ---------------------- | ----------------------------------------------- | ------------------------------------------- |
+| `anglemark A B C`      | 报错：`no matching variable`                    | `anglemark A B C / mark`                    |
+| `rightanglemark A B C` | 报错：`no matching variable`                    | `rightanglemark A B C / mark`               |
+| `pathticks (A--B) 2`   | 报错：`no matching variable`                    | `pathtick A B 2 / mark`                     |
+| `bisectorpoint A B C`  | 报错：`no matching variable`                    | `bisectorPt A B C` / `extBisectorPt A B C`  |
+| `tangent P c 1`        | 报错：`no matching function`                    | `tangentPtR P O r 1` 或 `tangentPt P O A 1` |
+| `IP p q n`（3 参数）   | 报错：签名不匹配                                | `other c l X` 或 `otherPt c A B`            |
+| `intersect p q`        | 返回 `real[]` 而非 `pair`                       | 用 `extension`（直线）或 `otherPt`（圆线）  |
+| `arc A B a1 a2`        | 签名不匹配（`arc(center, r, a1, a2)` 需传半径） | `!draw(arc(O, abs(A-O), a1, a2), circ);`    |
 
 ---
 
