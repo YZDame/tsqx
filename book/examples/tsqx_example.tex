@@ -1,0 +1,925 @@
+\documentclass[11pt,oneside,fontset=none]{ctexbook}
+
+\IfFontExistsTF{Songti SC}{%
+  \setCJKmainfont{Songti SC}%
+  \setCJKmonofont{Songti SC}%
+}{%
+  \IfFontExistsTF{Noto Serif CJK SC}{%
+    \setCJKmainfont{Noto Serif CJK SC}%
+    \setCJKmonofont{Noto Serif CJK SC}%
+  }{%
+    \setCJKmainfont{FandolSong}%
+    \setCJKmonofont{FandolFang}%
+  }%
+}
+\IfFontExistsTF{Heiti SC}{%
+  \setCJKsansfont{Heiti SC}%
+}{%
+  \IfFontExistsTF{Noto Sans CJK SC}{%
+    \setCJKsansfont{Noto Sans CJK SC}%
+  }{%
+    \setCJKsansfont{FandolHei}%
+  }%
+}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage[hypertexnames=false,colorlinks=true,linkcolor=blue!65!black,urlcolor=teal!75!black,citecolor=teal!75!black]{hyperref}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[framemethod=TikZ]{mdframed}
+\usepackage{xurl}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multicol}
+\usepackage{etoc}
+
+\definecolor{codebg}{HTML}{F7F8FA}
+\definecolor{codeframe}{HTML}{D0D7DE}
+\definecolor{tipbg}{HTML}{F0F6FC}
+\definecolor{tipframe}{HTML}{1B4F9C}
+\definecolor{warnbg}{HTML}{FFF8EC}
+\definecolor{warnframe}{HTML}{C86D14}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  tabsize=2,
+  xleftmargin=2.1em,
+  numbersep=8pt,
+}
+
+\mdfdefinestyle{codebox}{%
+  roundcorner=4pt,%
+  linecolor=codeframe,%
+  linewidth=0.6pt,%
+  backgroundcolor=codebg,%
+  innerleftmargin=0pt,%
+  innerrightmargin=6pt,%
+  innertopmargin=4pt,%
+  innerbottommargin=4pt,%
+  skipabove=6pt,%
+  skipbelow=6pt,%
+  nobreak=true,%
+}
+\surroundwithmdframed[style=codebox]{lstlisting}
+\let\origLstInputListing\lstinputlisting
+\renewcommand{\lstinputlisting}[2][]{%
+  \begin{mdframed}[style=codebox]%
+    \origLstInputListing[#1]{#2}%
+  \end{mdframed}%
+}
+
+\newmdenv[
+  roundcorner=4pt,
+  linecolor=tipframe,
+  linewidth=1.2pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  backgroundcolor=tipbg,
+  innertopmargin=6pt, innerbottommargin=6pt,
+  innerleftmargin=10pt, innerrightmargin=10pt,
+  skipabove=8pt, skipbelow=8pt
+]{tipbox}
+
+\newmdenv[
+  roundcorner=4pt,
+  linecolor=warnframe,
+  linewidth=1.2pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  backgroundcolor=warnbg,
+  innertopmargin=6pt, innerbottommargin=6pt,
+  innerleftmargin=10pt, innerrightmargin=10pt,
+  skipabove=8pt, skipbelow=8pt
+]{warnbox}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{TSQX 中文入门与实战手册}
+\author{LeyuDame}
+\date{\today}
+
+\begin{document}
+\special{pdf:minorversion 7}
+\setlength{\emergencystretch}{3em}
+\frontmatter
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.0cm}
+  \IfFileExists{figures/fig4_ninepoint.pdf}{%
+    \includegraphics[width=7.5cm]{figures/fig4_ninepoint.pdf}\par
+  }{%
+    \fbox{\parbox{0.65\linewidth}{\centering 封面插图缺失：figures/fig4\_ninepoint.pdf}}\par
+  }
+  \vspace{1.2cm}
+  {\Huge\bfseries TSQX 中文入门与实战手册\par}
+  \vspace{0.7em}
+  {\Large 从第一张三角形到 AI 辅助的竞赛几何作图\par}
+  \vspace{1.6em}
+  {\large LeyuDame\par}
+  \vspace{0.4em}
+  {\large TSQX 2.0.0 \quad / \quad TSQX Compiler\par}
+  \vfill
+  {\small\color{gray} 看得懂、改得动、能验算的平面几何配图指南\par}
+\end{titlepage}
+
+\etocsettocstyle{\begin{multicols}{2}}{\end{multicols}}
+\tableofcontents
+\mainmatter
+
+% ============================================================================
+\chapter{认识 TSQX 与环境配置}
+% ============================================================================
+
+\section{TSQX 是什么}
+
+写数学讲义、做试卷或整理竞赛笔记时，我们常常只想做一件很朴素的事：把题目里的三角形、圆、高线和交点准确地画出来，插进文档里。
+
+TSQX 是 Evan Chen 与 CJ Quines 开发的平面几何纯文本作图工具。你不用自己算每个点的坐标，只需要用几行贴近数学语言的短句写清楚“谁是谁的垂足”“哪个圆经过这三个点”，它就能转译成 Asymptote 代码并输出锐利精确的矢量 PDF。
+
+本仓库根目录与上游 \code{vEnhance/tsqx} \code{v2.0.0} 完全一致；\code{book/} 目录提供这本中文手册、示例、语义配色库 \code{book/templates/tsqx/ldgeo.asy} 以及辅助脚本 \code{book/scripts/tsqx\_theme.py}、\code{book/scripts/build\_tsqx.py}。
+
+工具链里三个角色的分工很清晰：
+\begin{itemize}
+  \item \textbf{\LaTeX{}}：排版整篇文章的文字、公式和插图位置。
+  \item \textbf{Asymptote}：负责真正的几何计算和矢量 PDF 渲染，语法类似 C++。
+  \item \textbf{TSQX}：坐在最前面，帮你把十几行简洁的几何关系翻译成 Asymptote。
+\end{itemize}
+
+整条编译链只有三步：
+\[
+  \texttt{fig.tsqx} \xrightarrow{\;\texttt{tsqx -p}\;} \texttt{fig.asy} \xrightarrow{\;\texttt{asy -f pdf}\;} \texttt{fig.pdf} \xrightarrow{\;\texttt{\textbackslash includegraphics}\;} \texttt{main.tex}.
+\]
+
+表~\ref{tab:tool-compare} 对比了四种常见画图工具在平面几何配图里的体感差异，方便你决定什么时候用 TSQX。
+
+\begin{table}[H]
+  \centering
+  \caption{平面几何常用作图工具对比}
+  \label{tab:tool-compare}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.15\linewidth}XXXX@{}}
+    \toprule
+    对比项 & TikZ & GeoGebra & 原生 Asymptote & TSQX \\
+    \midrule
+    写法直观度 & 常需手算坐标或嵌套投影语法 & 鼠标拖拽直观，但导出脚本难手改 & 严谨完整，但需声明类型和逐个贴标签 & 直接写 \code{incenter}、\code{foot}、\code{extension} \\
+    代码长度 & 约 50--120 行 & 脚本较冗长 & 约 25--50 行 & 约 10--25 行 \\
+    数学校验 & 易凑近似坐标 & 交互拖图准确 & 支持 \code{assert()} 验算 & 支持 \code{!assert()} 与几何断言 \\
+    换配色与复用 & 需自写样式宏 & 需逐张重导出 & 需自封装画笔 & 主题脚本一键切换彩印/黑白 \\
+    最适合场景 & 示意图、数轴与流程图 & 课堂动态演示 & 复杂曲面与精密绘图 & 讲义、试卷与竞赛题图 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{配置环境：两条路线}
+
+你可以按自己的习惯选一条路线开始，不必一次装齐所有工具。
+
+\subsection{路线 A：用 VS Code 插件最快上手}
+
+如果你只想打开文件就立刻看到图形效果，这是最轻松的方式：
+\begin{enumerate}
+  \item 在 VS Code 扩展市场搜索并安装 \textbf{TSQX Compiler}（标识 \code{LYDT.tsqx-compiler}，源码见 \url{https://github.com/YZDame/tsqx-compiler}）。
+  \item 新建或打开任意 \code{.tsqx} 文件，侧边栏就会弹出实时 SVG 预览。改一个字母、换一个角度，图形立刻跟着变——这一步甚至不需要先安装 Python。
+  \item 等你准备在保存时自动编译出 PDF，再安装 \textbf{Asymptote}（命令行 \code{asy}）和包含 \code{pdflatex} 的 TeX 发行版（TeX Live、MacTeX 或 MiKTeX）；如需 SVG/PNG 导出或 Asymptote 预览回退，建议同时安装 Poppler（\code{pdftocairo}）。
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{TSQX Compiler 常用设置项（默认即可开箱使用）}
+  \label{tab:vscode-settings}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.31\linewidth}>{\ttfamily\raggedright\arraybackslash}p{0.18\linewidth}X@{}}
+    \toprule
+    \textrm{\textbf{设置名}} & \textrm{\textbf{默认值}} & \textbf{作用说明} \\
+    \midrule
+    tsqx.theme & auto & 主题选择；自动读取项目配置或按代码判断 \\
+    tsqx.scale & default & 画幅预设：\code{compact} / \code{standard} / \code{wide}（\code{extraTsqxArgs} 已含 \code{-s} 时忽略） \\
+    tsqx.extraTsqxArgs & ["-p"] & 传给上游 \code{tsqx} 的额外参数数组 \\
+    tsqx.transpilerBackend & typescript & 默认用内置转译做即时预览，也可切 \code{auto} 或 \code{python} \\
+    tsqx.themeScriptPath & (空) & 可选指向 \code{book/scripts/tsqx\_theme.py}（支持 \code{\$\{workspaceFolder\}} / \code{\$\{fileDirname\}}） \\
+    tsqx.pythonPath & (空) & 可选指定 Python 解释器路径 \\
+    tsqx.customLdgeoPath & (空) & 可选指定自定义 \code{ldgeo.asy} 文件路径 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+留空 \code{tsqx.themeScriptPath} 时，插件也会自动检查环境变量 \code{TSQX\_THEME\_SCRIPT}，以及从源文件向上到工作区根目录的各级目录。
+
+\subsection{路线 B：命令行安装}
+
+如果你习惯终端工作流，或者需要批量编译目录、在脚本里调用 TSQX，请先准备好 \textbf{Python 3.11+}、\textbf{Asymptote} 和 \textbf{TeX（含 \code{pdflatex}）}，然后执行其中一条命令：
+
+\begin{lstlisting}[language=bash]
+# 方式 1：在仓库根目录安装
+python3 -m pip install -e .
+
+# 方式 2：不克隆仓库，直接从上游安装
+python3 -m pip install "git+https://github.com/vEnhance/tsqx.git@v2.0.0"
+\end{lstlisting}
+
+安装后验证一下版本：
+
+\begin{lstlisting}[language=bash]
+tsqx --version   # 应输出 2.0.0
+asy --version
+\end{lstlisting}
+
+\section{画出你的第一张图}
+
+先别急着背规则，直接看仓库里的入门示例 \code{figures/demo.txt}（顺带一提，后缀写 \code{.txt} 或 \code{.tsqx} 都可以）：
+
+\lstinputlisting[language={}]{figures/demo.txt}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=5.5cm]{figures/demo.pdf}
+  \caption{第一张 TSQX 图：三角形与外接圆（\texttt{figures/demo.txt}，宽 \texttt{5.5cm}）}
+  \label{fig:demo}
+\end{figure}
+
+逐行读一遍，你几乎不用查字典就能懂它在干什么：
+\begin{itemize}
+  \item 第 1 行：\code{\#} 开头是注释，写给自己看的备注，不会影响绘图。
+  \item 第 2--4 行：在单位圆上取逆时针 \code{110}、\code{210}、\code{330} 度三个点，分别命名为 \(A, B, C\)。
+  \item 第 5 行：用 \code{circumcenter A B C} 求出外心 \(O\)（这里刚好在原点）。
+  \item 第 7 行：画闭合三角形 \code{A--B--C--cycle}，内部填 \code{0.1} 透明度的浅青色（\code{lightcyan}），边框描蓝色（\code{blue}）。
+  \item 第 8 行：画外接圆，内部填 \code{0.15} 透明度的浅黄色（\code{lightyellow}），边框描红色（\code{red}）。
+\end{itemize}
+
+在终端运行下面两条命令，就能得到图~\ref{fig:demo}：
+
+\begin{lstlisting}[language=bash]
+tsqx -p -s 5.5cm demo.txt > demo.asy
+asy -f pdf demo.asy
+\end{lstlisting}
+
+\begin{tipbox}
+  \textbf{留意画图顺序：}第 8 行的半透明浅黄色外接圆写在第 7 行的三角形后面，所以圆会轻轻盖在三角形上面。写复杂图形时，把所有填色行放在前面、线和圆周放在后面，画面会更清透。
+\end{tipbox}
+
+% ============================================================================
+\chapter{从零学会基本语法}
+% ============================================================================
+
+TSQX 的整个语法其实围绕着一句朴素的话展开：\textbf{空格用来分隔参数，连在一起写的东西结合得更紧}。比如 \code{foot A B C} 就是 \code{foot(A, B, C)}，而 \code{midpoint B--C} 就是 \code{midpoint(B--C)}。下面按画图的自然顺序逐一展开。
+
+\section{定义点、控制黑点与标签方向}
+
+\subsection{常见点定义开关}
+
+定义一个点通常写成 \code{点名 [方向] [开关]= 表达式}。等号前面的小符号用来控制画不画黑点和字母标签（表~\ref{tab:point-opts}）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{点定义开关及其效果}
+  \label{tab:point-opts}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily}p{0.15\linewidth}XX@{}}
+    \toprule
+    \textrm{\textbf{写法}} & \textbf{默认含义} & \textbf{加 \code{-b}（\code{--soft-label}）后} \\
+    \midrule
+    =   & 画黑点并贴标签 & 仅贴标签 \\
+    :=  & 都不画（隐藏辅助点或向量） & 都不画 \\
+    .=  & 仅画黑点 & 仅画黑点 \\
+    ;=  & 仅贴标签 & 画黑点并贴标签 \\
+    d=  & 仅画黑点 & 仅画黑点 \\
+    l=  & 仅贴标签 & 仅贴标签 \\
+    dl= & 画黑点并贴标签 & 画黑点并贴标签 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+计算中间向量或临时交点时，\code{:=} 特别好用——它既不抢镜头，又能在后面继续被引用。
+
+\subsection{调整标签方向与特殊点名}
+
+不写方向时，TSQX 默认把标签放在 \code{dir(点名)}（也就是从原点指向该点的方向）上。如果字母压住了线段，就在等号前加一个方向（表~\ref{tab:label-dir}）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{标签方向写法}
+  \label{tab:label-dir}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.17\linewidth}>{\ttfamily}p{0.16\linewidth}>{\ttfamily}p{0.29\linewidth}X@{}}
+    \toprule
+    类型 & 示例 & 翻译结果 & 常用场合 \\
+    \midrule
+    角度     & 30     & dir(30)             & 最精准，微调几度避开线 \\
+    罗盘方位 & NE     & plain.NE            & 快速放到八个方向之一 \\
+    加权罗盘 & 4E2N   & 4*plain.E+2*plain.N & 按比例把标签推远一些 \\
+    极径偏移 & 1.5R30 & 1.5*dir(30)         & 沿 \code{30} 度拉远 \code{1.5} 倍 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+点名默认按 \LaTeX{} 数学模式排版：
+\begin{itemize}
+  \item 下标：\code{A\_1}、\code{M\_a}、\code{I\_A} 显示为 \(A_1\)、\(M_a\)、\(I_A\)。
+  \item 撇号：\code{F'} 显示为 \(F'\)。
+  \item 星号：\code{F\&} 显示为 \(F^{\ast}\)。
+\end{itemize}
+
+\subsection{快捷宏：\code{\textasciitilde{}triangle} 与 \code{\textasciitilde{}regular}}
+
+不想每次都手敲三个角度时，可以直接用快捷宏：
+\begin{itemize}
+  \item \code{\textasciitilde{}triangle A B C}：一次定义 \code{A = dir(110)}、\code{B = dir(210)}、\code{C = dir(330)}（底边 \(BC\) 水平且 \(AB < AC\)）。
+  \item \code{\textasciitilde{}regular A B C D E}：在单位圆上按逆时针生成正 \(n\) 边形顶点，\(P_k = \operatorname{dir}(90 + 360(k-1)/n)\)。
+\end{itemize}
+
+\section{画线段、多边形、圆与样式}
+
+不带 \code{=}、也不以 \code{\textasciitilde{}} 或 \code{!} 开头的行就是绘图行。斜杠 \code{/} 用来把路径和画笔分开，\textbf{斜杠两侧必须各留一个空格}：
+\begin{itemize}
+  \item \textbf{一个 \code{/}（只描边）}：\code{A--D / dashed gray} 翻译成 \code{draw(A--D, dashed+gray);}。
+  \item \textbf{两个 \code{/}（填色 + 描边）}：\code{A--B--C--cycle / 0.1 lightcyan / blue} 翻译成 \code{filldraw(A--B--C--cycle, opacity(0.1)+lightcyan, blue);}。
+\end{itemize}
+
+使用两个斜杠时，填充槽里直接写数字就代表透明度 \code{opacity(数字)}；留空填充槽表示不填色；留空描边槽表示使用默认画笔；如果只想填色而完全不描边，就在描边槽写 \code{nullpen}。
+
+\begin{lstlisting}[language={}]
+A--B--C--cycle / 0.1 lightcyan / blue     # 填色 + 描边
+circumcircle A B C / red                  # 只描红色圆周
+A--B--C--cycle / 0.15 lightgray / nullpen # 只填色，无边框
+A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开
+\end{lstlisting}
+
+常用连接符和原生样式：
+\begin{itemize}
+  \item \textbf{连接符}：\code{--}（直线段）、\code{..}（平滑曲线）、\code{\textasciicircum{}\textasciicircum{}}（断开但合为同一路径）、\code{cycle}（闭合回到起点）。
+  \item \textbf{常用颜色}：\code{black}、\code{gray}、\code{gray(0.55)}、\code{red}、\code{blue}、\code{green}、\code{orange}、\code{brown}、\code{cyan}、\code{lightcyan}、\code{lightyellow}、\code{lightgray}、\code{paleblue}、\code{lightgreen}。
+  \item \textbf{常用线型}：\code{dashed}、\code{dotted}、\code{dashdotted}、\code{linewidth(1.2)}、\code{opacity(0.2)}。
+\end{itemize}
+
+\section{常用几何构造函数}
+
+表~\ref{tab:geom-funcs} 列出了日常做题最常使用的构造函数。
+
+\begin{table}[H]
+  \centering
+  \caption{TSQX 常用几何构造函数}
+  \label{tab:geom-funcs}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.34\linewidth}X@{}}
+    \toprule
+    \textrm{\textbf{写法}} & \textbf{含义} \\
+    \midrule
+    dir 110 & 单位圆上从正东逆时针 \(110^\circ\) 的点 \\
+    midpoint A--B & 线段（或圆弧）\code{A--B} 的中点 \\
+    foot P A B & 点 \(P\) 到直线 \(AB\) 的垂足 \\
+    extension A B C D & 直线 \(AB\) 与直线 \(CD\) 的交点 \\
+    IP p q / OP p q & 路径 \(p, q\) 的第 1 个 / 第 2 个交点 \\
+    circumcenter A B C & 三角形 \(ABC\) 的外心 \\
+    orthocenter A B C & 三角形 \(ABC\) 的垂心 \\
+    incenter A B C & 三角形 \(ABC\) 的内心 \\
+    centroid A B C & 三角形 \(ABC\) 的重心 \\
+    excenter A B C & 与边 \(AB\) 相切的旁心（即顶点 \(C\) 所对的旁心） \\
+    refl P A B & 点 \(P\) 关于直线 \(AB\) 的轴对称点 \\
+    reflpoint X M & 点 \(X\) 关于点 \(M\) 的中心对称点 \\
+    second O A P & 过 \(A, P\) 的直线与圆 \((O, OA)\) 除 \(A\) 外的另一交点 \\
+    circumcircle A B C & 外接圆路径 \\
+    incircle A B C & 内切圆路径 \\
+    CP O P / CR O r & 以 \(O\) 为圆心、过 \(P\) / 半径为 \(r\) 的圆 \\
+    unitcircle & 原点为圆心、半径为 \(1\) 的单位圆 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{tipbox}
+  \textbf{为什么推荐用 \code{second O A P} 而不是盲用 \code{OP}？}
+
+  当一条直线穿过一个圆且我们已经知道其中一个交点 \(A\) 时，用 \code{IP} / \code{OP} 取交点数组下标很容易踩坑：一方面数组顺序可能随参数化改变，结果抓回的还是 \(A\) 本身；另一方面如果传入的线段不够长，干脆找不到第二交点。
+
+  而 \code{second O A P} 在底层直接展开为 \code{-A+2*(projection(A, P)*O)}——它先求圆心 \(O\) 在直线 \(AP\) 上的垂足，再把 \(A\) 关于这个垂足对称过去，永远精准给出另一个交点，绝不越界、绝不选错。如果圆是一个现成路径 \code{w}，也可以使用第 4 章中 \code{ldgeo.asy} 提供的 \code{otherPt w A B}。
+\end{tipbox}
+
+\section{坐标、算式与新手容易踩坑的细节}
+
+写表达式时留意下面 5 条规则，几乎不会再碰到莫名其妙的语法报错：
+
+\begin{enumerate}
+  \item \textbf{坐标对必须加括号}：写 \code{A = (1, 2)}，不要写 \code{A = 1, 2}。
+  \item \textbf{常规四则运算直接写，混合调用加括号}：\code{M = (A+B)/2}、\code{I\_A = (2*L-I)} 都可以直接写；但像 \code{-X+2*foot A B C} 这样把一元负号、乘法和无括号调用混在一起会被解析器拒绝，请写成 \code{-X + 2*foot(A, B, C)} 或 \code{-X + 2*(foot A B C)}。
+  \item \textbf{函数名和左括号之间不要加空格}：\code{f(A, B)} 是双参数调用；\code{f (A, B)} 会把二元组 \code{(A, B)} 当作单个参数传给 \code{f}（即 \code{f((A, B))}）。
+  \item \textbf{区分 \code{f A -B} 与 \code{f A - B}}：负号前有空格、后无空格表示传一个新的负参数，所以 \code{f A -B} 等于 \code{f(A, -B)}（例如 \code{rotate -30 E} 等于 \code{rotate(-30, E)}）；其他情况都是减法，所以 \code{f A - B} 等于 \code{f(A-B)}。
+  \item \textbf{除法 \code{/} 不留空格，画笔 \code{/} 两侧留空格}：\code{A--B/2 / red} 画的是从 \(A\) 到 \(B/2\) 的红线；\code{A--B /red} 只有一侧有空格，会直接报错。此外 TSQX 表达式不支持 \code{\textasciicircum{}} 乘方，请写成 \code{x*x}。
+\end{enumerate}
+
+\section{用 \code{!} 插入原生 Asymptote 与常用命令选项}
+
+遇到 TSQX 简写覆盖不到的需求（比如画直角记号、保存临时圆路径、写循环求解或几何断言），只需在行首加一个 \code{!}，整行就会原样交给 Asymptote：
+
+\begin{lstlisting}[language={}]
+!markrightangle(A, D, C);          // 画原生直角记号（返回 void，须带 !）
+!markangle(B, A, C);               // 画原生角记号
+!path w = circumcircle(A, B, C);   // 存成路径变量，后面 TSQX 行可直接引用 w
+!assert(abs(X - D) < 1e-7);        // 条件不成立时直接编译失败，拦截错图
+\end{lstlisting}
+
+\begin{warnbox}
+  \textbf{两个容易忘的小细节：}第一，\code{!} 行里不能用 \code{\#} 写注释，原生 Asymptote 注释要用 \code{//}。第二，\code{foot}、\code{refl}、\code{CP}、\code{CR}、\code{IP}、\code{OP}、\code{second} 这些简写只在 TSQX 行里生效，写进 \code{!} 行必须换成 Asymptote 原生写法（例如 \code{projection(A, B)*P}、\code{reflect(A, B)*P}、\code{circle(O, r)}）。
+\end{warnbox}
+
+表~\ref{tab:cli-flags} 汇总了上游 \code{tsqx} \code{v2.0.0} 的全部常用命令行参数。
+
+\begin{table}[htbp]
+  \centering
+  \caption{上游 \code{tsqx} 常用命令行选项}
+  \label{tab:cli-flags}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily}p{0.23\linewidth}X@{}}
+    \toprule
+    \textrm{\textbf{参数}} & \textbf{作用} \\
+    \midrule
+    -p, --pre & 添加编译 PDF 所需的导言（\code{import geometry;}、\code{size(...);} 等） \\
+    -s, --size <长度> & 设置图像宽度，默认 \code{8cm}（如 \code{-s 7.5cm}） \\
+    -b, --soft-label & 默认只贴标签不画点（此时 \code{;=} 改为画点并贴标签） \\
+    -t, --terse & 省略输出末尾附带的源码注释块 \\
+    -v, --version & 查看版本号（\code{2.0.0}） \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+\chapter{搭配 AI 高效画几何题}
+\label{chap:ai}
+% ============================================================================
+
+\section{为什么让 AI 写 TSQX 比直接写 TikZ 靠谱}
+
+把一道文字几何题丢给大模型，如果让它直接写 TikZ，常见结果是上百行算好的小数坐标——看着“差不多”，一量垂直或共圆就露馅，改一个字母还要翻半天。
+
+换成 TSQX 后，AI 只需要写 10--25 行纯文本构造：
+\begin{itemize}
+  \item \textbf{一眼看穿对错}：教练或老师十秒钟就能读完构造链，确认有没有用猜测坐标偷懒。
+  \item \textbf{精确计算不靠蒙}：垂足、交点、外心、反射全由 Asymptote 实时算出。
+  \item \textbf{断言替你兜底}：只要加上几行 \code{!assert} 或 \code{!check\_*}，几何条件稍有偏差，编译直接报错。
+  \item \textbf{微调成本极低}：图画好了只有两个字母叠在一起？改一个方向角（如 \code{NW} 改 \code{SW}）就行。
+\end{itemize}
+
+\section{准备工具：\code{tsqx-gen-skill} 与 VS Code 预览}
+
+配合开源技能仓库 \textbf{YZDame/tsqx-gen-skill}（技能名 \code{\$tsqx-gen}，\url{https://github.com/YZDame/tsqx-gen-skill}），可以把 AI 的输出规范成一套稳定的画图流程。安装只需一行命令（其他支持 \code{SKILL.md} 的 AI 助手也可直接导入该仓库）：
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/YZDame/tsqx-gen-skill.git \
+  "${CODEX_HOME:-$HOME/.codex}/skills/tsqx-gen-skill"
+\end{lstlisting}
+
+启用 \code{\$tsqx-gen} 后，AI 默认按固定五段格式回复：
+\begin{enumerate}
+  \item \code{Assumptions}：明确列出哪些自由点位置或朝向是它为了好看做的取舍，而不是题设条件。
+  \item \code{Geometry Parse}：拆解自由点、派生点和约束关系，防止漏掉条件或偷换概念。
+  \item \code{TSQX}：可直接保存运行的代码。
+  \item \code{Checks}：建议或已附带的几何断言结果与检查说明。
+  \item \code{Open Questions}：如果题干有歧义或缺失条件，会在这里直接问你。
+\end{enumerate}
+
+\section{完整中文例题实战}
+
+下面用一道直观的综合练习题，完整走一遍“发题 -> 看五段输出 -> 预览与断言验算 -> 微调标签”的过程。
+
+\medskip
+\noindent\textbf{例题}：在平面直角坐标系中，已知 \(B(0,0)\)、\(C(4,0)\)、\(A(3,3)\)。作 \(A\) 在直线 \(BC\) 上的垂足 \(D\)，取 \(BC\) 中点 \(M\)；作 \(A\) 关于直线 \(BC\) 的轴对称点 \(P\)，以及 \(A\) 关于点 \(M\) 的中心对称点 \(Q\)。再以 \(M\) 为圆心、\(MB\) 为半径作圆，求该圆与直线 \(BA\) 除 \(B\) 外的第二个交点 \(T\)。请画出示意图并验证关键几何关系。
+
+\medskip
+\noindent\textbf{可以直接照抄的提问模板}：
+\begin{lstlisting}[language={}]
+请用 $tsqx-gen 为下面这道几何题生成 TSQX 代码：
+- 题目：B(0,0)、C(4,0)、A(3,3)；D 是 A 到 BC 的垂足，M 是 BC 中点；
+  P 是 A 关于直线 BC 的对称点，Q 是 A 关于点 M 的中心对称点；
+  圆 (M, MB) 与直线 BA 除 B 外的另一交点为 T。
+- 用途：讲义例题插图，保留清晰的对称连线和圆周。
+- 朝向：底边 BC 水平，标注 A, B, C, D, M, P, Q, T，避免标签压线。
+- 验证：请附上断言，验证 P=(3,-3)、Q=(1,-3)、
+  BC 与 AP 的交点 X 与 D 重合、以及 TM=BM。
+\end{lstlisting}
+
+\medskip
+\noindent\textbf{怎么读懂 AI 的五段输出}：
+\begin{itemize}
+  \item 先扫一眼 \code{Assumptions}：确认题目已经给了坐标，所以没有额外随意摆放顶点。
+  \item 再看 \code{Geometry Parse}：核对 \(P\) 是轴对称（\code{refl}）、\(Q\) 是中心对称（\code{reflpoint}）、\(T\) 是圆与直线的第二交点（\code{second}），没有把两者弄混。
+  \item 然后把 \code{TSQX} 代码保存成 \code{reflection.tsqx}，丢进 VS Code 看实时预览。下面是仓库里的实际源码：
+\end{itemize}
+
+\lstinputlisting[language={}]{figures/reflection.tsqx}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=7.5cm]{figures/reflection.pdf}
+  \caption{AI 实战例题成图：轴对称、中心对称与 \code{second} 第二交点（\texttt{figures/reflection.tsqx}）}
+  \label{fig:reflection}
+\end{figure}
+
+这份 19 行的代码刚好把第 2 章的核心技巧串在了一起：
+\begin{itemize}
+  \item \textbf{隐藏中间量}：第 8 行 \code{V := C - B} 演示了如何用 \code{:=} 悄悄定义辅助向量而不扰乱画面；第 9 行 \code{X := intersectionpoints(B--C,A--P)[0]} 同样隐藏，只用于第 10 行的断言 \code{!assert(abs(X-D)<1e-7);}。
+  \item \textbf{安全第二交点}：第 11 行 \code{T NW = second M B A} 精确算出圆 \((M, MB)\) 与直线 \(BA\) 的第二交点 \(T(2,2)\)，不依赖圆弧绘制起点。
+  \item \textbf{四条断言兜底}：加上第 10 行的重合断言共四条，最后三行分别校验 \(P=(3,-3)\)、\(Q=(1,-3)\) 与 \(TM=BM\)，编译通过就意味着位置分毫不差。
+  \item \textbf{顺手微调标签}：看图~\ref{fig:reflection} 时，若觉得某个字母压线，只需要改那一行的方向词——源码里把 \code{D} 放到 \code{NW}、\code{M} 放到 \code{SE}（避开虚线 \(AQ\)）、\code{T} 放到 \code{NW}，整张图就清爽了。
+\end{itemize}
+
+\section{用校验脚本自动复核}
+
+如果同时要检查一批 AI 生成的 \code{.tsqx} 文件，可以直接在 \code{tsqx-gen-skill} 仓库目录下运行它附带的 \code{verify\_tsqx\_pipeline.py}：
+
+\begin{lstlisting}[language=bash]
+# 1. 纯原生编译检查（显式跳过主题）
+python3 scripts/verify_tsqx_pipeline.py --theme none --no-cache \
+  --output-dir /tmp/tsqx-check testdata/v2.tsqx
+
+# 2. 带语义主题编译检查
+python3 scripts/verify_tsqx_pipeline.py --theme okabe-ito \
+  --theme-script /path/to/tsqx-book/book/scripts/tsqx_theme.py \
+  --output-dir /tmp/tsqx-themed testdata/pedal.tsqx
+
+# 3. 跳过主题（--theme none），或只检查转译不渲染 PDF（--pre --no-pdf）
+python3 scripts/verify_tsqx_pipeline.py --theme none --pre --no-pdf \
+  --output-dir /tmp/tsqx-asy testdata/v2.tsqx
+\end{lstlisting}
+
+脚本也会读取环境变量 \code{TSQX\_THEME\_SCRIPT}，或在工作区内自动向上查找 \code{tsqx\_theme.py}，不用每次敲长路径。
+
+\addtocontents{toc}{\protect\columnbreak}
+% ============================================================================
+\chapter{经典几何构型实战图鉴}
+% ============================================================================
+
+下面 8 个例子覆盖了竞赛平面几何最常见的基础构型。它们都采用第 5 章介绍的语义画笔（如 \code{given}、\code{aux}、\code{key}、\code{circ}）与 \code{ldgeo.asy} 辅助函数，用 \code{book/scripts/tsqx\_theme.py} 按宽 \code{7.5cm} 编译而成。示例目录的 \code{.tsqxrc.json} 目前将这 8 张图（含封面九点圆）固定为经典教材蓝红绿的 \code{classic} 预设；第 5 章则会对比默认的 \code{okabe-ito} 与其余配色。你可以顺着“想画什么 -> 构造思路 -> 本例新技巧”一路读下去，把常用套路收进自己的工具箱。
+
+\section{例 1：内心、内切圆与切点垂足}
+
+\begin{itemize}
+  \item \textbf{想画什么}：三角形 \(ABC\)、内心 \(I\)、内切圆，以及内切圆在三边上的三个切点 \(D, E, F\)。
+  \item \textbf{构造思路}：用 \code{\textasciitilde{}triangle} 快速摆出三角形，求内心 \code{I = incenter A B C}，再向三边分别作垂足得到切点。用三条断言验证 \(ID \perp BC\) 以及 \(ID = IE = IF\)。
+  \item \textbf{本例新技巧}：首次使用 \code{ldgeo.asy} 的语义画笔（\code{fill1 / given}、\code{fill2 / circ2}、\code{aux}、\code{key}）和可以直接加 \code{/ mark} 绘制的 \code{rightanglemark} 直角记号，无需手写 \code{!}。
+\end{itemize}
+
+\lstinputlisting[language={}]{figures/fig1.tsqx}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=7.5cm]{figures/fig1.pdf}
+  \caption{例 1：内心、内切圆与切点垂足（\texttt{figures/fig1.tsqx}）}
+  \label{fig:ex1}
+\end{figure}
+
+\section{例 2：垂心、垂足三角形与欧拉线}
+
+\begin{itemize}
+  \item \textbf{想画什么}：三角形 \(ABC\)、外接圆、垂足三角形 \(DEF\)，以及连接外心 \(O\)、重心 \(G\)、垂心 \(H\) 的欧拉线。
+  \item \textbf{构造思路}：分别调用 \code{circumcenter}、\code{orthocenter}、\code{centroid} 算出三心，再从 \(H\) 向三边作垂足得 \(D, E, F\)。断言校验 \(AD \perp BC\) 和 \(O, G, H\) 共线。
+  \item \textbf{本例新技巧}：自由调整顶点角度（\code{dir 105}、\code{dir 215}、\code{dir 330}）让欧拉线舒展好读；使用 \code{!check\_collinear(O, G, H, ...)} 验证三点共线。
+\end{itemize}
+
+\lstinputlisting[language={}]{figures/fig2.tsqx}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=7.5cm]{figures/fig2.pdf}
+  \caption{例 2：垂心、垂足三角形与欧拉线（\texttt{figures/fig2.tsqx}）}
+  \label{fig:ex2}
+\end{figure}
+
+\section{例 3：鸡爪定理构型}
+
+\begin{itemize}
+  \item \textbf{想画什么}：三角形 \(ABC\)、内心 \(I\)、不含 \(A\) 的弧 \(BC\) 中点 \(L\)、\(A\)-旁心 \(I_A\)，以及以 \(L\) 为圆心、同时经过 \(B, I, C, I_A\) 的圆。
+  \item \textbf{构造思路}：由于 \(B = \operatorname{dir}(210)\)、\(C = \operatorname{dir}(330)\)，劣弧 \(BC\) 的中点刚好是 \code{L = dir 270}。由鸡爪定理知 \(L\) 为 \(II_A\) 中点，故直接写 \code{I\_A = (2*L-I)} 即可得到旁心，随后断言 \(LB = LI = LC = LI_A\)。
+  \item \textbf{本例新技巧}：引入下标点名 \code{I\_A} 与向量算式 \code{(2*L-I)}；更重要的是展示了\textbf{填色与描边分离}——先写两行 \code{fill1 / nullpen} 和 \code{fill2 / nullpen} 把色块铺在底层，再画 \code{unitcircle}、\code{CP L I} 和各条线段，线条边缘无比干净。
+\end{itemize}
+
+\lstinputlisting[language={}]{figures/fig3.tsqx}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=7.5cm]{figures/fig3.pdf}
+  \caption{例 3：鸡爪定理构型（\texttt{figures/fig3.tsqx}）}
+  \label{fig:ex3}
+\end{figure}
+
+\section{例 4：九点圆}
+
+\begin{itemize}
+  \item \textbf{想画什么}：三角形 \(ABC\) 的三边中点 \(M_a, M_b, M_c\)、三高垂足 \(D, E, F\)、欧拉中点（\(AH, BH, CH\) 中点）\(K_a, K_b, K_c\)，以及穿过这九个点的九点圆与圆心 \(N\)。
+  \item \textbf{构造思路}：先求垂心 \(H\)，再分别用 \code{midpoint B--C} 和 \code{foot A B C} 求出各点；九点圆就是中点三角形 \(M_aM_bM_c\) 的外接圆，圆心为 \code{circumcenter M\_a M\_b M\_c}。
+  \item \textbf{本例新技巧}：用 \code{!check\_cyclic(M\_a, M\_b, M\_c, D, ...)} 断言四点共圆；面对点多线密的图形，继续沿用“先铺无边框底色、再画圆、再画骨架与辅助线”的叠放次序，并逐一指定每个点的极角避免撞车。
+\end{itemize}
+
+\lstinputlisting[language={}]{figures/fig4_ninepoint.tsqx}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=7.5cm]{figures/fig4_ninepoint.pdf}
+  \caption{例 4：九点圆构型（\texttt{figures/fig4\_ninepoint.tsqx}）}
+  \label{fig:ex4}
+\end{figure}
+
+\section{例 5：三圆根轴与根心}
+
+\begin{itemize}
+  \item \textbf{想画什么}：两两相交的三个圆 \(\omega_1, \omega_2, \omega_3\)、它们的三条两两根轴以及交汇于一点的根心 \(R\)。
+  \item \textbf{构造思路}：用 \code{!} 行定义三条圆路径 \code{w1, w2, w3}，再调用 \code{ldgeo.asy} 的 \code{radicalAxis(O1, r1, O2, r2, halfLen)} 生成三段根轴路径 \code{r12, r23, r31}，最后用 \code{R = IP r12 r23} 求根心。
+  \item \textbf{本例新技巧}：演示如何在 \code{!} 原生行里定义 Asymptote \code{path} 变量后，直接在 TSQX 行里拿来求交（\code{IP r12 r23}）和绘制（\code{w1 / fill1 / nullpen}、\code{r12 / key}）；并用 \code{point(r12, 0)}、\code{point(r12, 1)} 取出路径端点做垂直与共线断言。
+\end{itemize}
+
+\lstinputlisting[language={}]{figures/fig5_radical_axis.tsqx}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=7.5cm]{figures/fig5_radical_axis.pdf}
+  \caption{例 5：三圆根轴与根心（\texttt{figures/fig5\_radical\_axis.tsqx}）}
+  \label{fig:ex5}
+\end{figure}
+
+\section{例 6：外接圆切线、陪位中线与 \code{otherPt}}
+
+\begin{itemize}
+  \item \textbf{想画什么}：过 \(B, C\) 作三角形 \(ABC\) 外接圆的两条切线交于 \(T\)，画中线 \(AM\)（再交外接圆于 \(D\)）和陪位中线 \(AT\)（再交外接圆于 \(K\)），并标出直角与等长刻度。
+  \item \textbf{构造思路}：用 \code{perpPt B O B} 找到过 \(B\) 且垂直于半径 \(OB\) 的辅助点，再用 \code{extension} 求两条切线交点 \(T\)；接着用 \code{otherPt w A T} 和 \code{otherPt w A M} 稳妥求出 \(K, D\)。
+  \item \textbf{本例新技巧}：\code{perpPt} 免去手算垂直方向向量；\code{otherPt} 自动把射线延长到圆的范围之外再剔除已知点 \(A\)，是处理“直线与圆另一交点”的可靠利器；\code{pathtick B M 1 / mark} 用来给 \(BM = MC\) 打等长小刻度线。
+\end{itemize}
+
+\lstinputlisting[language={}]{figures/fig6_tangents_other.tsqx}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=7.5cm]{figures/fig6_tangents_other.pdf}
+  \caption{例 6：外接圆切线、陪位中线与 \code{otherPt}（\texttt{figures/fig6\_tangents\_other.tsqx}）}
+  \label{fig:ex6}
+\end{figure}
+
+\section{例 7：圆外一点切线与极线}
+
+\begin{itemize}
+  \item \textbf{想画什么}：单位圆外一点 \(P\) 向圆引两条切线 \(PA, PB\)（极线为 \(AB\)），过 \(P\) 任意作割线交圆于 \(C, D\)，并与 \(AB\) 交于 \(Q\)，构成调和点列 \((P, Q; C, D)\)。
+  \item \textbf{构造思路}：调用 \code{tangentPtR P O 1 1}（逆时针侧）和 \code{tangentPtR P O 1 2}（顺时针侧）直接求出两个切点，再用 \code{otherPt w C P} 找割线第二交点 \(D\)，用 \code{extension A B C D} 求 \(Q\)。
+  \item \textbf{本例新技巧}：\code{tangentPtR P O r n}（以及已知圆上一点时用的 \code{tangentPt P O A n}）不用自己写反余弦公式就能秒出切点，并通过 \code{n=1/2} 明确控制选哪一侧。
+\end{itemize}
+
+\lstinputlisting[language={}]{figures/fig7_harmonic.tsqx}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=7.5cm]{figures/fig7_harmonic.pdf}
+  \caption{例 7：圆外一点切线与极线（\texttt{figures/fig7\_harmonic.tsqx}）}
+  \label{fig:ex7}
+\end{figure}
+
+\section{例 8：隐式角度条件的数值二分求解}
+
+\begin{itemize}
+  \item \textbf{想画什么}：三角形 \(ABC\) 边 \(BC\) 上一点 \(P\)，满足 \(\angle BAP = 2\angle ACB\)。
+  \item \textbf{构造思路}：这种带倍数角的隐式条件往往不容易写出一行尺规构造，但因为 \(P\) 在线段 \(BC\) 上移动时 \(\angle BAP\) 单调变化，直接在 \code{!} 原生行里写个角度函数和 60 次二分法，就能把 \(P\) 的位置算到机器精度附近。
+  \item \textbf{本例新技巧}：展示 TSQX 遇上“硬骨头”时的终极退路——在 \code{!} 块里用完整的 Asymptote 语言求出 \code{pair pP}，再通过 \code{P 270 = pP} 交回 TSQX 画点贴标签，最后用 \code{anglemark} 标出两个角并用 \code{!assert} 锁定误差小于 \(10^{-6}\)。
+\end{itemize}
+
+\lstinputlisting[language={}]{figures/fig8_solver_assert.tsqx}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=7.5cm]{figures/fig8_solver_assert.pdf}
+  \caption{例 8：隐式角度条件二分求解与断言验证（\texttt{figures/fig8\_solver\_assert.tsqx}）}
+  \label{fig:ex8}
+\end{figure}
+
+% ============================================================================
+\chapter{进阶：统一配色主题与 \LaTeX{} 排版}
+% ============================================================================
+
+\section{语义画笔与视觉层级}
+
+画单张草图时直接用 \code{blue}、\code{dashed} 完全够用。但当一份讲义里有几十张图时，写死颜色很快就会变得难以统一：今天想把辅助线改浅一点，明天要印黑白卷子，都得一张张改源码。
+
+\code{book/templates/tsqx/ldgeo.asy} 的做法是把颜色和线宽抽成 \textbf{15 个语义画笔令牌}（表~\ref{tab:semantic-pens}）。画图时你只描述“这条线起什么作用”，真正的配色交给编译期主题决定。
+
+\begin{table}[htbp]
+  \centering
+  \caption{\code{ldgeo.asy} 语义画笔令牌（默认 \code{okabe-ito} 效果）}
+  \label{tab:semantic-pens}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily}p{0.15\linewidth}p{0.34\linewidth}X@{}}
+    \toprule
+    \textrm{\textbf{令牌}} & \textbf{视觉层级与典型用途} & \textbf{\code{okabe-ito} 默认外观} \\
+    \midrule
+    given   & 骨架：主三角形、题设已知边   & \code{\#222222} 实线，\code{0.75} \\
+    aux     & 辅助：高线、中线、连线       & \code{\#808080} 虚线，\code{0.55} \\
+    aux2    & 次辅助：半径、中位三角形     & \code{\#808080} 点线，\code{0.55} \\
+    key     & 主焦点：欧拉线、根轴、极线   & \code{\#D55E00} 实线，\code{1.05} \\
+    accent  & 次焦点：切线、对称线、重点角 & \code{\#A66B00} 实线，\code{0.95} \\
+    circ    & 主圆（如外接圆）             & \code{\#0072B2} 实线，\code{0.70} \\
+    circ2   & 次圆或垂足三角形             & \code{\#009E73} 实线，\code{0.52} \\
+    mark    & 直角记号、角弧、等长刻度     & \code{\#555555} 实线，\code{0.55} \\
+    fill1   & 第一层淡填色（多用于主三角形）& \code{\#0072B2}，透明度 \code{0.10} \\
+    fill2   & 第二层淡填色（内切圆、垂足等）& \code{\#009E73}，透明度 \code{0.10} \\
+    fillkey & 强调淡填色（重点区域或第三圆）& \code{\#D55E00}，透明度 \code{0.10} \\
+    \midrule
+    maintri & 对象扩展：主三角形描边       & 同 \code{given} \\
+    incirc  & 对象扩展：内切圆描边         & \code{\#009E73} 实线，\code{0.70} \\
+    related & 对象扩展：关联对象           & 同 \code{accent} \\
+    claim   & 状态扩展：待证结论/猜想线段  & \code{key + dashed} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\clearpage
+\section{五种主配色与黑白打印对比}
+
+图~\ref{fig:theme-grid} 用同一份 \code{figures/theme\_demo.tsqx}（欧拉线与垂足三角形）按 \code{5.5cm} 宽度实际渲染了全部 \textbf{5 种主配色}以及 \textbf{黑白打印预设 \code{print}}。
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=5.5cm]{figures/theme_demo_okabe-ito.pdf}\\
+    {\small \code{okabe-ito}（默认，色盲友好）}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=5.5cm]{figures/theme_demo_latte.pdf}\\
+    {\small \code{latte}（柔和纸感浅色）}
+  \end{minipage}
+
+  \vspace{0.55em}
+
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=5.5cm]{figures/theme_demo_tol-muted.pdf}\\
+    {\small \code{tol-muted}（低饱和沉稳）}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=5.5cm]{figures/theme_demo_matlab.pdf}\\
+    {\small \code{matlab}（工程蓝橙对比）}
+  \end{minipage}
+
+  \vspace{0.55em}
+
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=5.5cm]{figures/theme_demo_colormath.pdf}\\
+    {\small \code{colormath}（深色印刷感）}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=5.5cm]{figures/theme_demo_print.pdf}\\
+    {\small \code{print}（黑白激光打印专用）}
+  \end{minipage}
+  \caption{同一份 \texttt{theme\_demo.tsqx} 的 5 种主配色与 \texttt{print} 效果（宽 \texttt{5.5cm}）}
+  \label{fig:theme-grid}
+\end{figure}
+
+留意右下角的 \code{print}：它故意不用半透明填充，而是改用三档实灰 \code{gray(0.94)}、\code{gray(0.86)}、\code{gray(0.78)} 配合明显的线宽和虚实差异，这样在黑白激光打印机上也不会发脏或断线。
+
+除了上面 6 种，主题脚本还提供以下可选预设：\code{classic}（经典教材蓝红绿）、\code{flexoki}（暖纸墨色）、\code{slides}（字号 \code{11pt} 与加粗线条的投影版）、\code{evan}（原生红蓝橙配色）、\code{okabe-ito-v1}（另一种线宽与灰度的 Okabe–Ito 变体），以及 \code{none}（不注入主题）和 \code{auto}（自动判断）。
+
+\section{使用 \code{tsqx\_theme.py}、项目配置与批量构建}
+
+\code{book/scripts/tsqx\_theme.py} 仅依赖 Python 3.11+ 标准库，常见用法有三种：
+
+\begin{lstlisting}[language=bash]
+# 1. 直接端到端运行（推荐）
+python3 book/scripts/tsqx_theme.py -p -s 7.5cm --theme okabe-ito \
+  book/examples/figures/fig1.tsqx > fig1.asy
+asy -f pdf fig1.asy
+
+# 2. 管道后处理（适合接在外部命令后面）
+tsqx -p -s 7.5cm fig.tsqx \
+  | python3 book/scripts/tsqx_theme.py --from-asy --theme okabe-ito > fig.asy
+
+# 3. 查看全部 11 个命名主题与 none（加 --json 还会列出 auto）
+python3 book/scripts/tsqx_theme.py --list-themes
+\end{lstlisting}
+
+在项目目录中，也可以放置 \code{.tsqxrc.json} 或在 \code{project.yaml} 中写 \code{tsqx\_theme: okabe-ito}。自动解析的优先级从高到低为：
+\begin{enumerate}
+  \item 命令行显式传入的 \code{--theme}（不为 \code{auto} 时）；
+  \item 从源文件所在目录逐层向上遍历，\textbf{同一目录内}依次检查：\code{.tsqxrc.json} 的 \code{fileThemes} → 同文件的 \code{theme} → 同目录 \code{project.yaml} 的 \code{tsqx\_theme:}（命中即停止，更近目录的 \code{project.yaml} 会覆盖更上层目录的 \code{.tsqxrc.json}）；
+  \item 各级目录均未配置时，自动识别源码是否包含语义画笔或 \code{ldgeo.asy} 辅助函数：包含则启用 \code{okabe-ito}，普通原生图保持 \code{none}。
+\end{enumerate}
+
+要批量处理一整个目录的图，可以使用 \code{book/scripts/build\_tsqx.py}：
+\begin{lstlisting}[language=bash]
+# 并行编译目录中的全部 .tsqx，并把主题内联进 .asy 方便分享
+python3 book/scripts/build_tsqx.py book/examples/figures/ \
+  --theme okabe-ito --scale standard --standalone
+
+# 重建本手册 PDF（需 Python 3.11+、Asymptote、pdfLaTeX、XeLaTeX 与中文字体、latexmk）
+sh book/examples/build.sh
+\end{lstlisting}
+
+\section{与 \LaTeX{} 的 1:1 物理尺寸配合}
+
+导出几何图时最容易忽略的一步，是让编译宽度与 \LaTeX{} 插入宽度保持严格一致。表~\ref{tab:scales} 给出了三档推荐画幅。
+
+\begin{table}[H]
+  \centering
+  \caption{三档推荐物理画幅与 \LaTeX{} 嵌入写法}
+  \label{tab:scales}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily}p{0.12\linewidth}>{\ttfamily}p{0.10\linewidth}p{0.29\linewidth}>{\ttfamily\footnotesize\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textrm{\textbf{预设}} & \textrm{\textbf{宽度}} & \textbf{适用位置} & \textrm{\textbf{\LaTeX{} 插入命令}} \\
+    \midrule
+    compact  & 5.5cm  & 双栏试卷、并排对比与旁注 & \textbackslash includegraphics[width=5.5cm]\{...\} \\
+    standard & 7.5cm  & 单栏讲义、常规题图（常用） & \textbackslash includegraphics[width=7.5cm]\{...\} \\
+    wide     & 11.5cm & 多圆交错、大场景复杂构型 & \textbackslash includegraphics[width=11.5cm]\{...\} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{tipbox}
+  避免按默认 \code{8cm} 渲染后再用 \code{[width=4cm]} 硬缩小：那样不仅线条变细，\code{9.5pt} 的点名也会缩成不到 \code{5pt}，打印出来很难辨认。
+\end{tipbox}
+
+% ============================================================================
+\appendix
+\chapter{单页语法与命令速查表}
+% ============================================================================
+
+\noindent\begingroup%
+  \footnotesize%
+  \renewcommand{\arraystretch}{1.04}%
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.14\linewidth}>{\ttfamily\raggedright\arraybackslash}p{0.46\linewidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    分类 & 典型写法 & 说明 \\
+    \midrule
+    点开关 & P = / P := / P .= / P ;= & 点+字 / 隐藏 / 仅点 / 仅字（另支持 \code{d}/\code{l}/\code{dl}） \\
+    标签方向 & P 45 / P NE / P 4E2N / P 1.5R30 & 角度 / 罗盘 / 加权罗盘 / 极径偏移 \\
+    特殊点名 & P' / P\& / A\_1 & 显示为 \(P'\) / \(P^{\ast}\) / \(A_1\) \\
+    快捷宏 & \textasciitilde{}triangle A B C / \textasciitilde{}regular A B C D E & 单位圆三角形 / 正 \(n\) 边形 \\
+    路径与画笔 & A--B / red & 仅描边（\code{/} 两侧须留空格） \\
+               & A--B--C--cycle / 0.1 lightcyan / blue & 透明度填色 + 描边；无边框用 \code{nullpen} \\
+    基本构造 & foot P A B / midpoint A--B & 垂足 / 线段或圆弧中点 \\
+             & extension A B C D / IP p q / OP p q & 两直线交点 / 两路径第 1、2 交点 \\
+             & circumcenter / incenter / orthocenter / centroid / excenter & 五心（\code{excenter A B C} 与边 \code{AB} 相切） \\
+             & circumcircle / incircle / CP O P / CR O r & 常见圆对象及 \code{unitcircle} \\
+    对称与交点 & refl P A B / reflpoint X M / second O A P & 轴对称 / 中心对称 / 安全第二交点 \\
+    \code{ldgeo} 助手 & otherPt w A B / other c l X & 圆与直线除已知点外的另一交点 \\
+                      & perpPt / paraPt / bisectorPt / extBisectorPt & 垂线 / 平行线 / 内外角平分线辅助点 \\
+                      & tangentPt P O A n / tangentPtR P O r n & 圆外点作切线切点（\code{n=1} 逆 / \code{2} 顺） \\
+                      & rightanglemark / anglemark / pathtick & 直角标 / 角弧 / 等长刻度 \\
+                      & radicalAxis O1 r1 O2 r2 halfLen & 两圆根轴路径 \\
+    几何断言 & !assert(条件); & 原生通用断言 \\
+             & !check\_perp / check\_parallel / check\_collinear & 垂直 / 平行 / 共线 \\
+             & !check\_on\_circle / check\_cyclic / check\_equal\_dist & 点在圆上 / 共圆 / 等距 \\
+    常用令牌 & given / aux / aux2 / key / accent & 骨架 / 辅助线 / 主次焦点 \\
+             & circ / circ2 / mark / fill1 / fill2 / fillkey & 圆周 / 记号 / 淡填色 \\
+             & maintri / incirc / related / claim & 主三角形 / 内切圆 / 关联 / 待证 \\
+    命令选项 & tsqx -p -s 7.5cm fig.tsqx > fig.asy & 上游转译（支持 \code{-b}/\code{-t}/\code{-v}） \\
+             & python3 book/scripts/tsqx\_theme.py -p fig.tsqx & 转译并自动注入语义主题 \\
+             & python3 book/scripts/build\_tsqx.py figures/ & 批量并行编译目录 \\
+    \bottomrule
+  \end{tabularx}
+\endgroup
+
+% ============================================================================
+\chapter{常见报错排查}
+% ============================================================================
+
+\noindent\begingroup%
+  \small%
+  \renewcommand{\arraystretch}{1.10}%
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{报错 / 现象} & \textbf{常见原因} & \textbf{解决办法} \\
+    \midrule
+    \code{tsqx: command not found} & 未安装或不在 \code{PATH} 中 & 在仓库根目录运行 \code{python3 -m pip install -e .}，或改用 \code{python3 -m tsqx} \\
+    \code{unrecognized arguments} & 把 \code{--theme} 传给了上游 \code{tsqx} & 主题参数请传给 \code{book/scripts/tsqx\_theme.py} \\
+    样式行报 \code{SyntaxError} & \code{/} 只有一侧有空格 & 画笔 \code{/} 两侧加空格；除法 \code{/} 不加空格 \\
+    函数调用或负参数出错 & \code{f (A, B)} 多空格，或混用 \mbox{\code{f A -B}} 与 \mbox{\code{f A - B}} & 去掉函数名与 \code{(} 间空格；用括号明确差向量 \\
+    \code{-X+2*foot A B C} 报错 & 一元负号/乘法与无括号调用混写 & 改写为 \code{-X + 2*foot(A, B, C)} 或 \code{-X + 2*(foot A B C)} \\
+    \code{IP}/\code{OP} 抓错交点或越界 & 线段不够长或下标翻转 & 改用 \code{second O A P} 或 \code{ldgeo.asy} 的 \code{otherPt w A B} \\
+    找不到 \code{given} / \code{check\_perp} & 用纯上游 \code{tsqx -p} 编译未注入主题 & 改用 \code{tsqx\_theme.py -p} 或 \code{build\_tsqx.py --standalone} \\
+    \code{!} 行找不到 \code{foot} / \code{CR} & 原生行不展开 TSQX 简写 & 改用 \code{projection(A, B)*P}、\code{circle(O, r)} 等原生写法 \\
+    颜色与预期不符 & 目录里 \code{.tsqxrc.json} 或 \code{project.yaml} 覆盖 & 检查上级配置文件，或显式加 \code{--theme okabe-ito} \\
+    \code{assert} / \code{check\_*} 失败 & 构造条件不成立 & 查看报错误差值，核对点定义或自由点是否退化 \\
+    \code{build.sh} 缺字体或报错 & 缺 \code{xelatex}/\code{latexmk} 或中文字体 & 安装 TeX 工具链及 \code{Noto Serif/Sans CJK SC} 后在仓库根目录运行 \\
+    \bottomrule
+  \end{tabularx}
+\endgroup
+
+\backmatter
+\chapter*{参考资料}
+\addcontentsline{toc}{chapter}{参考资料}
+\small
+\begin{enumerate}
+  \item TSQX 上游仓库（Evan Chen \& CJ Quines）：\url{https://github.com/vEnhance/tsqx}
+  \item TSQX 语法规范与常用函数：\url{https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/SPEC.md}、\url{https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/FUNCTIONS.md}
+  \item Evan Chen, Asymptote Guide：\url{https://web.evanchen.cc/asyguide.html}
+  \item VS Code 扩展 TSQX Compiler：\url{https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler}（源码：\url{https://github.com/YZDame/tsqx-compiler}）
+  \item AI 几何作图技能 \code{tsqx-gen-skill}：\url{https://github.com/YZDame/tsqx-gen-skill}
+  \item 本手册配套文档：\code{book/README.md}、\code{book/README\_EN.md}、\code{book/docs/syntax-reference.md}、\code{book/docs/theme-guide.md}、\code{book/docs/troubleshooting.md}。
+\end{enumerate}
+
+\end{document}

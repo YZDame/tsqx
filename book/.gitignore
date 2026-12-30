@@ -1,0 +1,24 @@
+# Python caches and OS metadata
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# LaTeX build intermediates
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+
+# LaTeX/Asymptote intermediates under book/examples/
+examples/__latexindent_temp_*.tex
+examples/indent.log
+examples/tsqx_example-*.asy
+examples/tsqx_example-*.pre
+examples/tsqx_example-*.tex
+examples/tsqx_example-*_*.pdf
+examples/tsqx_example.pre
