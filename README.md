@@ -19,62 +19,32 @@
 - **AI 作图 Skill**：[YZDame/ld-stack](https://github.com/YZDame/ld-stack)（`skills/tsqx-gen`，从自然语言或参考图生成带断言与语义样式的 TSQX）
 - **上游语言实现**：[vEnhance/tsqx](https://github.com/vEnhance/tsqx)（语法与编译器实现的权威来源）
 
-本仓库保留的 `tsqx/` Python 源码来自上游快照，可能与当前上游版本存在差异；这里的示例与说明不应被理解为在 PyPI 发布了本仓库的修改版本。`pip install tsqx` 安装的是上游发行包。更新上游源码前应核对差异和许可证，并回归测试示例；不要将中文文档仓库当成长期独立的编译器分叉维护。
+## 选择 v2 入口
 
-## 先看这份介绍文档
+[TSQX Compiler 0.8.0](https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler) 在 VS Code 中默认使用 v2。打开 [反射与第二交点](examples/figures/reflection.tsqx) 即可预览。旧工作区在 `.vscode/settings.json` 中设置 `"tsqx.extraTsqxArgs": ["-p", "--v1"]`。迁移后移除 `--v1` 或换成 `--v2`。
 
-- 中文 PDF 手册（推荐先读）：[examples/tsqx_example.pdf](examples/tsqx_example.pdf)
-- 对应 LaTeX 源码：[examples/tsqx_example.tex](examples/tsqx_example.tex)
+命令行需要 Python 3.11+、Asymptote 和含 pdfLaTeX 的 TeX 发行版。以下两个 `tsqx` 程序请分开安装。
 
-## 仓库定位
-
-上游 TSQX 主要提供核心工具与英文文档；本仓库更强调：
-
-- 中文教程与手册化内容
-- examples 目录的一体化演示（`.tsqx -> .asy -> .pdf` 与 LaTeX 集成）
-- 开箱即用的示例文件组织（前提是本机已安装必要环境）
-
-## 安装
+**上游 v2.0.0** 在仓库外使用独立虚拟环境，复制 `reflection.tsqx` 到当前目录。上游不接收 `--v2` 或 `--theme`。
 
 ```bash
-pip install tsqx
+python3 -m pip install 'git+https://github.com/vEnhance/tsqx.git@v2.0.0'
+tsqx -p reflection.tsqx > reflection.asy
+asy -f pdf reflection.asy
 ```
 
-Arch Linux 用户可使用 [AUR](https://aur.archlinux.org/packages/tsqx)。
-
-## 快速使用
-
-`examples/` 可以直接作为示例工程使用，但你仍需先具备基础环境：`tsqx`、`asy`、`xelatex/latexmk`。
-
-本仓库维护 TSQX 中文手册及其配图。安装 `tsqx`、Asymptote 和 XeLaTeX/latexmk 后，从仓库根目录运行以下命令重建手册：
+**Book 分支** 在另一虚拟环境中从仓库根目录运行。此入口保留 v1 默认值，旧图省略 `--v2`，不传 `--v1`。新语义图默认 Okabe–Ito，示例目录的历史图按配置保留 classic。
 
 ```bash
-sh examples/build.sh
+python3 -m pip install -e .
+tsqx --v2 -p examples/figures/fig1.tsqx > lesson.asy
+asy -f pdf lesson.asy
 ```
 
-## 项目结构
+## 重建中文手册
 
-```text
-tsqx/
-  tsqx/                 # TSQX Python 源码
-  tests/                # 测试
-  examples/             # 示例手册目录（LaTeX + TSQX + ASY/PDF）
-    figures/            # 示例输入（.tsqx）+ 生成图像（.pdf）+ 中间 ASY
-  personal/             # 个人本地草稿（已在 .gitignore 中忽略）
-```
+另需 XeLaTeX、中文支持和 latexmk。在仓库根目录运行 `sh examples/build.sh`。脚本使用本地 v2 转换器，在临时目录渲染插图，成功后更新 [手册 PDF](examples/tsqx_example.pdf)，保留归档插图。`scripts/build_tsqx.py` 仍用于 v1。
 
-## 语法高亮
+## 上游与语法高亮
 
-- NeoVim TreeSitter: <https://github.com/extouchtriangle/tree-sitter-tsqx>
-- Vim 旧语法文件: <https://github.com/vEnhance/dotfiles/blob/main/vim/after/syntax/tsqx.vim>
-
-## 与上游关系
-
-- 上游仓库：<https://github.com/vEnhance/tsqx>
-- 本仓库：以中文文档和中文示例为主的衍生维护版本
-
-## TSQX 2.0 兼容模式
-
-`tsqx --v2 -p file.tsqx` 或 `transpile(source, v2=True, preamble=True)` 启用原生 geometry。默认保留 v1 和旧前导函数。主题仍由项目或 `--theme` 控制，新语义图默认 Okabe–Ito。原始 `!` 行不会替换旧函数。
-
-`tsqx/v2` 来自 [上游 v2.0.0](https://github.com/vEnhance/tsqx/tree/v2.0.0) 的 MIT 解析器和操作模块，调整了导入路径。上游要求 Python 3.11，无运行时第三方依赖。本地保留原有 CLI 和内存接口。减号前有空格、后无空格时，`f A -B` 有两个参数，`f A - B` 只有一个。用 `second O A P` 替代旧的特殊简写。迁移前先在副本上查看上游 `docs/migrate_v2.py` 的差异，不自动执行 `--write`。
+`tsqx/v2` 引入[上游 v2.0.0](https://github.com/vEnhance/tsqx/tree/v2.0.0) 的 MIT 解析器与操作模块，并调整了导入路径。PyPI 上的 `tsqx` 由上游发布。编辑器另可使用 [NeoVim TreeSitter](https://github.com/extouchtriangle/tree-sitter-tsqx) 或 [Vim 语法文件](https://github.com/vEnhance/dotfiles/blob/main/vim/after/syntax/tsqx.vim)。

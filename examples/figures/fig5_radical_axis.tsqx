@@ -2,9 +2,9 @@
 O_1 200 = (-0.95, -0.35)
 O_2 340 = (0.95, -0.42)
 O_3 90 = (0.05, 1.15)
-!path w1 = CR(O_1, 1.05);
-!path w2 = CR(O_2, 1.15);
-!path w3 = CR(O_3, 0.92);
+!path w1 = circle(O_1, 1.05);
+!path w2 = circle(O_2, 1.15);
+!path w3 = circle(O_3, 0.92);
 !path r12 = radicalAxis(O_1, 1.05, O_2, 1.15, 1.75);
 !path r23 = radicalAxis(O_2, 1.15, O_3, 0.92, 1.75);
 !path r31 = radicalAxis(O_3, 0.92, O_1, 1.05, 1.75);
