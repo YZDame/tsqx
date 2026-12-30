@@ -17,3 +17,18 @@ def test_minus_and_errors():
     assert "f(A, -B)" in result and "f(A-B)" in result
     with pytest.raises(SyntaxError, match="line 2"):
         transpile("\nH = foot A B", v2=True)
+
+
+def test_cli_v2_theme_and_legacy_default(tmp_path):
+    import subprocess
+    import sys
+
+    path = tmp_path / "figure.tsqx"
+    path.write_text("H = foot A B C\nA--H / blue\n", encoding="utf-8")
+    cmd = [sys.executable, "-m", "tsqx", "-pt", str(path)]
+    old = subprocess.check_output(cmd, text=True)
+    new = subprocess.check_output([*cmd, "--v2", "--theme", "okabe-ito"], text=True)
+    assert "pair H = foot(A, B, C);" in old
+    assert "pair H = projection(B, C)*A;" in new
+    assert new.count("Begin inlined ldgeo.asy") == 1
+    assert "draw(A--H, blue);" in new
