@@ -232,4 +232,4 @@ A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开，
 | `-t`, `--terse`      | 省略末尾附带的 TSQX 源码注释块                                |
 | `-v`, `--version`    | 打印版本号（`2.0.0`）                                         |
 
-需要更完整的形式语法定义，可查阅上游文档 [`docs/SPEC.md`](../../docs/SPEC.md) 和 [`docs/FUNCTIONS.md`](../../docs/FUNCTIONS.md)。遇到报错时请看[常见问题排查](troubleshooting.md)。
+需要更完整的形式语法定义，可查阅上游文档 [`docs/SPEC.md`](https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/SPEC.md) 和 [`docs/FUNCTIONS.md`](https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/FUNCTIONS.md)。遇到报错时请看[常见问题排查](troubleshooting.md)。

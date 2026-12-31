@@ -3,7 +3,7 @@
 TSQX is a compact plain-text language for Euclidean geometry diagrams. Write a few lines describing points, circles, feet, and intersections,
 and Asymptote turns them into sharp, mathematically accurate vector PDFs—ideal for handouts, competition problems, and AI-assisted drawing.
 
-The repository root matches upstream [vEnhance/tsqx](https://github.com/vEnhance/tsqx) `v2.0.0` verbatim.
+This book uses upstream [vEnhance/tsqx](https://github.com/vEnhance/tsqx) `v2.0.0`.
 The `book/` directory adds this guide, the full Chinese handbook, runnable examples,
 the theme library (`book/templates/tsqx/ldgeo.asy`), and helper scripts (`book/scripts/tsqx_theme.py`, `book/scripts/build_tsqx.py`).
 
@@ -33,7 +33,7 @@ Useful settings (defaults work well for most users):
 Make sure you have Python 3.11+, Asymptote (`asy`), and TeX (`pdflatex`), then install `tsqx`:
 
 ```bash
-# Option 1: Install from the repository root
+# Option 1: Install from the upstream tsqx checkout
 python3 -m pip install -e .
 
 # Option 2: Install directly from upstream without cloning
@@ -153,4 +153,4 @@ sh book/examples/build.sh
 - [中文入门指南 (Chinese README)](README.md)
 - [Full Chinese Manual PDF](examples/tsqx_example.pdf)
 - [Syntax Reference (Chinese)](docs/syntax-reference.md) · [Theme Guide (Chinese)](docs/theme-guide.md) · [Troubleshooting (Chinese)](docs/troubleshooting.md)
-- Upstream docs: [SPEC.md](../docs/SPEC.md) · [FUNCTIONS.md](../docs/FUNCTIONS.md)
+- Upstream docs: [SPEC.md](https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/SPEC.md) · [FUNCTIONS.md](https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/FUNCTIONS.md)

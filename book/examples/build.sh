@@ -2,7 +2,6 @@
 # Build from the checkout, leaving the archived ASY and PDF figures intact.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-export PYTHONPATH="$root/../..${PYTHONPATH:+:$PYTHONPATH}"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cp "$root/tsqx_example.tex" "$root/.latexmkrc" "$stage/"

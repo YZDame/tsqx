@@ -145,7 +145,7 @@
 
 TSQX 是 Evan Chen 与 CJ Quines 开发的平面几何纯文本作图工具。你不用自己算每个点的坐标，只需要用几行贴近数学语言的短句写清楚“谁是谁的垂足”“哪个圆经过这三个点”，它就能转译成 Asymptote 代码并输出锐利精确的矢量 PDF。
 
-本仓库根目录与上游 \code{vEnhance/tsqx} \code{v2.0.0} 完全一致；\code{book/} 目录提供这本中文手册、示例、语义配色库 \code{book/templates/tsqx/ldgeo.asy} 以及辅助脚本 \code{book/scripts/tsqx\_theme.py}、\code{book/scripts/build\_tsqx.py}。
+本书使用上游 \code{vEnhance/tsqx} \code{v2.0.0}；\code{book/} 目录提供这本中文手册、示例、语义配色库 \code{book/templates/tsqx/ldgeo.asy} 以及辅助脚本 \code{book/scripts/tsqx\_theme.py}、\code{book/scripts/build\_tsqx.py}。
 
 工具链里三个角色的分工很清晰：
 \begin{itemize}
@@ -219,7 +219,7 @@ TSQX 是 Evan Chen 与 CJ Quines 开发的平面几何纯文本作图工具。�
 如果你习惯终端工作流，或者需要批量编译目录、在脚本里调用 TSQX，请先准备好 \textbf{Python 3.11+}、\textbf{Asymptote} 和 \textbf{TeX（含 \code{pdflatex}）}，然后执行其中一条命令：
 
 \begin{lstlisting}[language=bash]
-# 方式 1：在仓库根目录安装
+# 方式 1：在上游 tsqx 源码根目录安装
 python3 -m pip install -e .
 
 # 方式 2：不克隆仓库，直接从上游安装
@@ -894,7 +894,7 @@ sh book/examples/build.sh
     \toprule
     \textbf{报错 / 现象} & \textbf{常见原因} & \textbf{解决办法} \\
     \midrule
-    \code{tsqx: command not found} & 未安装或不在 \code{PATH} 中 & 在仓库根目录运行 \code{python3 -m pip install -e .}，或改用 \code{python3 -m tsqx} \\
+    \code{tsqx: command not found} & 未安装或不在 \code{PATH} 中 & 在上游目录运行 \code{python3 -m pip install -e .}，或改用 \code{python3 -m tsqx} \\
     \code{unrecognized arguments} & 把 \code{--theme} 传给了上游 \code{tsqx} & 主题参数请传给 \code{book/scripts/tsqx\_theme.py} \\
     样式行报 \code{SyntaxError} & \code{/} 只有一侧有空格 & 画笔 \code{/} 两侧加空格；除法 \code{/} 不加空格 \\
     函数调用或负参数出错 & \code{f (A, B)} 多空格，或混用 \mbox{\code{f A -B}} 与 \mbox{\code{f A - B}} & 去掉函数名与 \code{(} 间空格；用括号明确差向量 \\

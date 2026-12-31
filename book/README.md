@@ -3,7 +3,7 @@
 TSQX 是一种简洁的平面几何纯文本作图语言：你只需用几行文字写出点、圆、垂足、交点等几何关系，它就能通过 Asymptote 渲染出锐利、精确的矢量 PDF。
 无论是日常备课、整理竞赛讲义，还是让 AI 帮忙画题图，它都比手算坐标省心得多。
 
-本仓库根目录与上游 [vEnhance/tsqx](https://github.com/vEnhance/tsqx) `v2.0.0` 完全一致；`book/` 目录额外提供这套中文手册、可运行示例、配色主题库（`book/templates/tsqx/ldgeo.asy`）和辅助脚本（`book/scripts/tsqx_theme.py`、`book/scripts/build_tsqx.py`）。
+本书使用上游 [vEnhance/tsqx](https://github.com/vEnhance/tsqx) `v2.0.0`；`book/` 目录额外提供这套中文手册、可运行示例、配色主题库（`book/templates/tsqx/ldgeo.asy`）和辅助脚本（`book/scripts/tsqx_theme.py`、`book/scripts/build_tsqx.py`）。
 
 ## 第 1 步：配置环境
 
@@ -30,7 +30,7 @@ TSQX 是一种简洁的平面几何纯文本作图语言：你只需用几行文
 先确认本机有 Python 3.11+、Asymptote（`asy`）和 TeX（`pdflatex`），然后安装 `tsqx`：
 
 ```bash
-# 方式 1：在仓库根目录安装
+# 方式 1：在上游 tsqx 源码根目录安装
 python3 -m pip install -e .
 
 # 方式 2：不克隆仓库，直接从上游安装
@@ -152,4 +152,4 @@ sh book/examples/build.sh
 - [主题与排版指南](docs/theme-guide.md)：语义画笔、配色对比、批量构建与 LaTeX 尺寸规范。
 - [常见问题排查](docs/troubleshooting.md)：按报错类型速查解决办法。
 - [English Guide](README_EN.md)：英文精简入门。
-- 上游语言文档：[SPEC.md](../docs/SPEC.md) · [FUNCTIONS.md](../docs/FUNCTIONS.md)
+- 上游语言文档：[SPEC.md](https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/SPEC.md) · [FUNCTIONS.md](https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/FUNCTIONS.md)

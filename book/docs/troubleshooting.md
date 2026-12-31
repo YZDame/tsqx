@@ -6,7 +6,7 @@
 
 | 报错 / 现象                       | 原因                                                     | 怎么办                                                                                                                      |
 | --------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `tsqx: command not found`         | `tsqx` 还没安装，或安装目录不在 `PATH` 中                | 在仓库根目录运行 `python3 -m pip install -e .`，或直接改用 `python3 -m tsqx`。                                              |
+| `tsqx: command not found`         | `tsqx` 还没安装，或安装目录不在 `PATH` 中                | 在上游 tsqx 源码根目录运行 `python3 -m pip install -e .`，或直接改用 `python3 -m tsqx`。                                              |
 | Python 语法错误或无法安装         | 本地 Python 版本低于 `3.11`                              | 升级到 Python 3.11+（可用 `python3 --version` 检查）。                                                                      |
 | `unrecognized arguments`          | 把主题参数直接传给了上游 `tsqx`                          | 上游 `tsqx`（`2.0.0`）只接受 `-p`/`-s`/`-b`/`-t`/`-v`；`--theme` 等参数请传给 [`tsqx_theme.py`](../scripts/tsqx_theme.py)。 |
 | `asy: command not found`          | 未安装 Asymptote                                         | 安装 TeX Live 完整版或单独安装 Asymptote，并确认 `asy --version` 正常输出。                                                 |

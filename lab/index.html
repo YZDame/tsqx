@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><pre></pre>
+<script type=module>
+const log=x=>document.querySelector('pre').textContent+=JSON.stringify(x)+'\n'
+const start=performance.now()
+await import('./native.js')
+log(['native ms',performance.now()-start])
+for(const name of ['fig1','fig2','fig3','fig4_ninepoint','fig5_radical_axis','fig6_tangents_other','fig7_harmonic','fig8_solver_assert']){
+ const text=await (await fetch(name+'.tsqx')).text()
+ try{log([name,self.run(text)])}catch(e){log(String(e))}
+}
+const t=performance.now()
+const {createAsymptote,getAssetUrls}=await import('./node_modules/asymptote-web/dist/asymptote-web.js')
+const engine=await createAsymptote(getAssetUrls())
+log(['wasm ms',performance.now()-t])
+for(const src of ['size(120); draw(unitcircle);','size(120); draw(unitcircle); label("$I_A$",(0,0));','import geometry; draw(unitcircle);',await (await fetch('fig1.asy')).text(),await (await fetch('fig4_ninepoint.asy')).text()]){
+ try{const {svg}=await engine.render(src);log([svg.length,svg.includes('I_A'),svg.match(/<text[^>]*>.*?<\/text>/)?.[0]?.slice(0,180)])}catch(e){log(String(e).slice(0,300))}
+}
+log('finished')
+</script>
