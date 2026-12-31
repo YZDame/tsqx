@@ -1,55 +1,65 @@
-"""Run against npm start, or pass a different local URL."""
+"""Check a built or published VitePress project, including its base URL."""
 import sys
+from pathlib import Path
+from shutil import which
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-base = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8090/'
+base = sys.argv[1]
+assert base.endswith('/tsqx-guide/')
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/chromium')
-    page = browser.new_page()
+    browser = p.chromium.launch(executable_path=which('chromium'))
+    page = browser.new_page(viewport=dict(width=1440, height=1000))
+    page.set_default_timeout(10000)
     errors = []
     page.on('pageerror', lambda e: errors.append(e))
     page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
-    targets = set()
-    for width in [1280, 390, 320]:
-        page.set_viewport_size(dict(width=width, height=940))
-        page.goto(base)
-        page.screenshot(path=f'/tmp/home{width}.png', full_page=True)
-        field = page.get_by_role('searchbox')
-        for term, target in [('第二交点', 'ai'), ('cyclic', 'lesson-4'),
-                             ('1:1', 'export'), ('unrecognized arguments', 'help'),
-                             ('regular', 'syntax'), ('语义画笔', 'themes'),
-                             ('命令行安装', 'start'), ('check_perp', 'checks')]:
-            field.fill(term)
-            assert page.locator(f'article a[href="{target}.html"]').is_visible(), term
-        field.fill('no_such_lesson')
-        assert page.get_by_role('status').is_visible()
-        field.fill('')
-        links = page.locator('article a:visible').evaluate_all('(links)=>links.map(l=>l.href)')
-        assert len(set(links)) == 15
-        for url in [base] + links:
-            page.goto(url)
+    page.goto(base)
+    page.locator('.VPNavBarSearch button').first.click()
+    for term, target in [('九点圆','lesson-4'), ('第二交点','ai'), ('check_perp','lesson-1'), ('断言','checks')]:
+        page.locator('.search-input').fill(term)
+        page.locator(f'.results a[href*="/{target}.html"]').first.wait_for()
+    page.keyboard.press('Escape')
+    page.locator('.VPNavBarAppearance button').first.click()
+    page.locator('html.dark').wait_for()
+    page.locator('.VPNavBarAppearance button').first.click()
+    page.locator('html:not(.dark)').wait_for()
+    pages = page.locator('.VPSidebar a').evaluate_all('a=>[...new Set(a.map(l=>l.href))]')
+    assert len(pages)==16,pages
+    targets=set()
+    for width in [1440,390,320]:
+        page.set_viewport_size(dict(width=width,height=1000))
+        for url in pages:
+            page.goto(url,wait_until='domcontentloaded')
+            page.locator('main h1').wait_for()
             page.evaluate('document.fonts.ready')
-            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,url)
-            assert page.evaluate('Array.from(document.images).every(i=>i.naturalWidth>0)')
-            assert not page.locator('.katex-error').count()
-            targets.update(page.evaluate('Array.from(document.links).filter(a=>a.origin===location.origin).map(a=>a.href)'))
-            if any(name in url for name in ('lesson-', 'syntax.html', 'ai.html')):
-                assert page.locator('.katex math').count(), url
-            if 'lesson-' in url:
-                assert page.locator('pre').text_content()==page.request.get(page.locator('a[download]').evaluate('a=>a.href')).text()
-            if width < 500 and 'lesson-4' in url:
-                assert page.locator('pre').evaluate('e=>{e.scrollLeft=100;return e.scrollLeft>0}')
-                page.locator('pre').evaluate('e=>e.scrollLeft=0')
-            for path, name in [('lesson-4','nine'),('syntax.html','syntax'),('ai.html','ai')]:
-                if path in url:
-                    page.screenshot(path=f'/tmp/{name}{width}.png',full_page=name=='nine')
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (url,width)
+            if width==1440:
+                targets.update(page.evaluate("Array.from(document.links).filter(a=>a.origin===location.origin).map(a=>a.href.split('#')[0])"))
+                assert page.evaluate("Array.from(document.querySelectorAll('main a.header-anchor')).every(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))))"),url
+                assert not page.locator('mjx-merror,[data-mml-node=merror]').count()
+                if any(name in url for name in ('lesson-', 'syntax.html','ai.html')):
+                    assert page.locator('mjx-container svg').count(),url
+                for img in page.locator('main img').all():
+                    img.scroll_into_view_if_needed()
+                    page.wait_for_function('Array.from(document.querySelectorAll("main img")).every(i=>i.naturalWidth>0)')
+                if 'lesson-' in url or 'ai.html' in url:
+                    href=page.locator('.tsqx-example a').evaluate('e=>e.href')
+                    assert page.request.get(href).body()==Path('book/examples/figures',href.split('/')[-1]).read_bytes()
+                    assert page.locator('.language-tsqx pre .line span').count()>5
+            if width==390 and 'lesson-4' in url:
+                page.locator('.VPLocalNav button.menu').click()
+                page.locator('.VPSidebar.open').wait_for()
+                page.keyboard.press('Escape')
+            if width<500 and 'lesson-4' in url:
+                assert page.locator('.language-tsqx pre').last.evaluate('e=>{e.scrollLeft=100;return e.scrollLeft>0}')
+            if width!=320 and url in (base,base+'syntax.html',base+'ai.html',base+'lesson-4.html'):
+                name={base:'home',base+'syntax.html':'syntax',base+'ai.html':'ai',base+'lesson-4.html':'nine'}[url]
+                page.evaluate('scrollTo(0,0)')
+                page.wait_for_timeout(350)
+                page.screenshot(path=f'/tmp/docs-{name}{width}.png')
     for target in sorted(targets):
-        parts = urlsplit(target)
-        if parts.fragment:
-            page.goto(target)
-            assert page.locator('#'+parts.fragment).count()==1,target
-        else:
-            assert page.request.head(target).ok,target
+        assert target.startswith(base) and page.request.head(target).ok,target
+    assert page.request.get(base+'manual.pdf').body()==Path('book/examples/tsqx_example.pdf').read_bytes()
     assert not errors,errors
     print('16 pages, 3 viewport widths,',len(targets),'local targets passed')

@@ -1,0 +1,40 @@
+:root {
+  --vp-c-brand-1: #006595;
+  --vp-c-brand-2: #0072b2;
+  --vp-c-brand-3: #006595;
+  --vp-font-family-base: Inter, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+.dark {
+  --vp-c-brand-1: #75caf4;
+  --vp-c-brand-2: #56b4e9;
+}
+.vp-doc h1,
+.vp-doc h2 {
+  font-family: "Songti SC", "Noto Serif CJK SC", serif;
+  letter-spacing: 0;
+}
+.vp-doc img[src$=".svg"] {
+  background: white;
+  padding: 16px;
+  margin: 20px auto;
+  max-height: 340px;
+  width: 100%;
+  object-fit: contain;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+.tsqx-example {
+  margin: 24px 0;
+  text-align: center;
+}
+.tsqx-example figcaption {
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+}
+.vp-doc mjx-container svg {
+  display: inline-block;
+  max-width: 100%;
+}
+.vp-doc {
+  overflow-wrap: anywhere;
+}

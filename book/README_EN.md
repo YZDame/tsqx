@@ -110,7 +110,7 @@ python3 scripts/verify_tsqx_pipeline.py --theme none --no-cache --output-dir /tm
 
 # With a semantic theme
 python3 scripts/verify_tsqx_pipeline.py --theme okabe-ito \
-  --theme-script /path/to/tsqx-book/book/scripts/tsqx_theme.py \
+  --theme-script /path/to/tsqx-guide/book/scripts/tsqx_theme.py \
   --output-dir /tmp/tsqx-themed testdata/pedal.tsqx
 ```
 

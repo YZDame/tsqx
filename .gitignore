@@ -2,3 +2,7 @@ node_modules/
 dist/
 __pycache__/
 .pytest_cache/
+
+site/content/
+site/.vitepress/cache/
+site/.vitepress/nav.json
